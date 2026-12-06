@@ -213,21 +213,27 @@ class ProductAdminController extends Controller
         $apiUrl = 'https://api.telegram.org/bot' . $connection->links->social_token . '/';
         $imagePath = $product->image?->url;
 
-        if ($imagePath && Storage::disk('public')->exists($imagePath)) {
-            $filePath = Storage::disk('public')->path($imagePath);
-            $response = Http::timeout(30)
-                ->attach('photo', file_get_contents($filePath), basename($filePath))
-                ->post($apiUrl . 'sendPhoto', [
-                    'chat_id' => $connection->links->social_id,
-                    'caption' => $validated['message'],
-                ]);
-        } else {
-            $response = Http::timeout(30)
-                ->asForm()
-                ->post($apiUrl . 'sendMessage', [
-                    'chat_id' => $connection->links->social_id,
-                    'text' => $validated['message'],
-                ]);
+        try {
+            if ($imagePath && Storage::disk('public')->exists($imagePath)) {
+                $filePath = Storage::disk('public')->path($imagePath);
+                $response = Http::timeout(30)
+                    ->attach('photo', file_get_contents($filePath), basename($filePath))
+                    ->post($apiUrl . 'sendPhoto', [
+                        'chat_id' => $connection->links->social_id,
+                        'caption' => $validated['message'],
+                    ]);
+            } else {
+                $response = Http::timeout(30)
+                    ->asForm()
+                    ->post($apiUrl . 'sendMessage', [
+                        'chat_id' => $connection->links->social_id,
+                        'text' => $validated['message'],
+                    ]);
+            }
+        } catch (\\Illuminate\\Http\\Client\\ConnectionException $exception) {
+            return back()->withErrors([
+                'message' => 'ارسال به تلگرام انجام نشد؛ اتصال سرور به تلگرام برقرار نیست. لطفاً اتصال اینترنت یا محدودیت دسترسی سرور را بررسی کنید.',
+            ]);
         }
 
         if (!$response->successful() || !$response->json('ok')) {
