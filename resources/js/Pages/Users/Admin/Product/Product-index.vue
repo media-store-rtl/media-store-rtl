@@ -322,6 +322,9 @@ const sendTelegramShare = () => {
                             </label>
 
                             <div v-if="telegramSelected" class="mt-4">
+                                <div v-if="telegramModalProduct.image" class="mb-3 text-center">
+                                    <img :src="$page.props.ziggy.url + '/storage/' + telegramModalProduct.image.url" :alt="telegramModalProduct.name" class="img-fluid rounded" style="max-height: 220px;">
+                                </div>
                                 <label class="form-label">پیش‌نمایش و متن پیام</label>
                                 <textarea v-model="telegramForm.message" class="form-control" rows="6" maxlength="1024" placeholder="متن پیام را وارد کنید"></textarea>
                                 <small class="text-muted">حداکثر ۱۰۲۴ نویسه</small>
