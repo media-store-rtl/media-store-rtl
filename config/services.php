@@ -40,4 +40,9 @@ return [
         'sso_secret' => env('ACCOUNTING_SSO_SECRET'),
     ],
 
+    'telegram_bridge' => [
+        'url' => env('TELEGRAM_BRIDGE_URL'),
+        'secret' => env('TELEGRAM_BRIDGE_SECRET'),
+    ],
+
 ];
