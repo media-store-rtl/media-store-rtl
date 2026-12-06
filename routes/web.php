@@ -347,7 +347,7 @@ Route::prefix('users')->group(function()
         Route::resource('/profileAdmin', ProfileAdminController::class);
         Route::resource('/commentAdmin',CommentAdminController::class);
         Route::resource('/discountAdmin', DiscountAdminController::class);
-        Route::resource('/productAdmin',ProductAdminController::class);
+        Route::resource('/productAdmin',ProductAdminController::class);\n        Route::post('/productAdmin/{product}/social-publish', [SocialPublishController::class, 'product'])->name('productAdmin.social-publish');\n        Route::post('/blogAdmin/{blog}/social-publish', [SocialPublishController::class, 'blog'])->name('blogAdmin.social-publish');
         Route::resource('/accountingSubscriptionAdmin', AccountingSubscriptionPlanAdminController::class);
         Route::resource('/tarahiAdmin', TarahiAdminController::class);
         Route::resource('/newsletterAdmin', NewsletterAdminController::class);
