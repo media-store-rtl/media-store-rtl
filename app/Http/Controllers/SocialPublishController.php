@@ -44,11 +44,16 @@ class SocialPublishController extends Controller
 
         $successCount = collect($results)->where('success', true)->count();
         $total = count($results);
-        $message = $successCount === $total
+        $details = collect($results)->map(function ($result, $channel) {
+            $name = $channel === 'telegram' ? 'تلگرام' : 'اینستاگرام';
+            return $name . ': ' . $result['message'];
+        })->implode(' | ');
+        $message = ($successCount === $total
             ? 'محتوا با موفقیت در شبکه‌های انتخاب‌شده منتشر شد.'
             : ($successCount > 0
-                ? 'انتشار در بعضی شبکه‌ها موفق بود؛ نتیجه هر شبکه را بررسی کنید.'
-                : 'انتشار انجام نشد. تنظیمات اتصال شبکه‌ها را بررسی کنید.');
+                ? 'انتشار در بعضی شبکه‌ها موفق بود.'
+                : 'انتشار انجام نشد.'))
+            . ' ' . $details;
 
         $request->session()->flash('alert', [
             'title' => 'انتشار در شبکه‌های اجتماعی',
