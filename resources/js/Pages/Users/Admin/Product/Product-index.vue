@@ -58,6 +58,25 @@ const submit = () => {
 };
 
 const openMenu = ref(null);
+const publishTarget = ref(null);
+const showPublishModal = ref(false);
+const publishForm = useForm({ channels: [], caption: '' });
+
+const openPublishModal = (product) => {
+    publishTarget.value = product;
+    publishForm.reset();
+    publishForm.caption = [product.name, product.text].filter(Boolean).join('\\n\\n').replace(/<[^>]*>/g, '').slice(0, 4096);
+    showPublishModal.value = true;
+    closeMenu();
+};
+
+const submitPublish = () => {
+    if (!publishTarget.value || publishForm.channels.length === 0) return;
+    publishForm.post(route('productAdmin.social-publish', publishTarget.value.id), {
+        preserveScroll: true,
+        onSuccess: () => { showPublishModal.value = false; },
+    });
+};
 
 const toggleMenu = (id) => {
     openMenu.value = openMenu.value === id ? null : id;
@@ -127,7 +146,12 @@ const getPageUrl = (baseUrl, page) => {
                                     <option value="All"> همه دسته بندی ها</option>
                                     <template v-for="menu,index in props.menus" :key="index">
                                         <option v-for="child,index in menu.children" :key="index" :value="child.id">{{ child.name }}</option>
-                                    </template>
+                                    <style scoped>
+.social-publish-backdrop{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
+.social-publish-dialog{width:min(560px,100%);background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 20px 60px rgba(0,0,0,.2);direction:rtl}
+.social-publish-dialog textarea{resize:vertical}
+</style>
+</template>
                                 </select>
                             </div>
                             <div class="col-md-2 col-6">
@@ -201,6 +225,7 @@ const getPageUrl = (baseUrl, page) => {
                                                 </button>
                                                 <div v-if="openMenu === product.id" class="dropdown-menu show">
                                                     <Link class="dropdown-item" :href="route('productAdmin.edit',[product.id])"> ویرایش</Link>
+                                                    <button type="button" class="dropdown-item" @click="openPublishModal(product)">ارسال به شبکه‌های اجتماعی</button>
                                                     <Link v-if="product.status == 4 && product.group.name == 'قالب'" class="dropdown-item" :href="route('website-templates.show',[product.slug])">نمایش</Link>
                                                     <Link v-if="product.status == 4 && product.group.name == 'فرم'" class="dropdown-item" :href="route('form.show',[product.slug])">نمایش</Link>
                                                 </div>
@@ -253,6 +278,31 @@ const getPageUrl = (baseUrl, page) => {
                 </div>
                    <p v-else>گزینه ای یافت نشد.</p>
             </section >
+            <div v-if="showPublishModal" class="social-publish-backdrop" @click.self="showPublishModal = false">
+                <div class="social-publish-dialog" role="dialog" aria-modal="true" aria-labelledby="product-publish-title">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 id="product-publish-title" class="mb-0">انتشار محصول در شبکه‌های اجتماعی</h5>
+                        <button type="button" class="btn-close" aria-label="بستن" @click="showPublishModal = false"></button>
+                    </div>
+                    <p class="text-muted small mb-3">{{ publishTarget?.name }}</p>
+                    <label class="form-label fw-bold">شبکه‌های مقصد</label>
+                    <div class="d-flex flex-wrap gap-3 mb-3">
+                        <label class="form-check"><input class="form-check-input" type="checkbox" value="telegram" v-model="publishForm.channels"> تلگرام</label>
+                        <label class="form-check"><input class="form-check-input" type="checkbox" value="instagram" v-model="publishForm.channels"> اینستاگرام</label>
+                    </div>
+                    <label class="form-label fw-bold" for="product-social-caption">متن انتشار</label>
+                    <textarea id="product-social-caption" v-model="publishForm.caption" class="form-control" rows="6" maxlength="4096"></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <small class="text-muted">تصویر اصلی محصول در صورت وجود همراه پست ارسال می‌شود.</small>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-light" @click="showPublishModal = false">انصراف</button>
+                            <button type="button" class="btn btn-primary" :disabled="publishForm.processing || !publishForm.channels.length || !publishForm.caption.trim()" @click="submitPublish">
+                                {{ publishForm.processing ? 'در حال ارسال...' : 'انتشار' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <Footer :companies="props.companies" />
     </main>
 </template>
