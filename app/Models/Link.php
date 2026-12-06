@@ -15,7 +15,9 @@ class Link extends Model
         'link',
         'linkable_type',
         'linkable_id',
-        'status'
+        'status',
+        'social_id',
+        'social_token'
     ];
     public function linkable()
     {
