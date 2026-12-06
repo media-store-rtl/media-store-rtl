@@ -347,3 +347,7 @@ Artisan::command('media:generate-webp-all
     $this->info("Generated {$generated} WebP file(s); skipped {$skipped} up-to-date file(s).");
     return 0;
 });
+
+\Illuminate\Support\Facades\Schedule::command('social-publications:dispatch-due')
+    ->everyMinute()
+    ->withoutOverlapping();
