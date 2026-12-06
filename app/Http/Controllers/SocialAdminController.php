@@ -115,7 +115,29 @@ class SocialAdminController extends Controller
 
                 $chat = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getChat", ['chat_id' => $chatId]);
                 if (!$chat->successful() || !$chat->json('ok')) {
-                    throw new \RuntimeException('توکن معتبر است، اما ربات به کانال یا چت انتخاب‌شده دسترسی ندارد.');
+                    throw new \RuntimeException('توکن معتبر است، اما مقصد تلگرام در دسترس نیست.');
+                }
+
+                $membership = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getChatMember", [
+                    'chat_id' => $chatId,
+                    'user_id' => $bot->json('result.id'),
+                ]);
+                if (!$membership->successful() || !$membership->json('ok')) {
+                    throw new \RuntimeException('وضعیت دسترسی ربات به مقصد تلگرام قابل بررسی نیست.');
+                }
+
+                $status = $membership->json('result.status');
+                $chatType = $chat->json('result.type');
+                $canPost = $membership->json('result.can_post_messages');
+                if ($chatType === 'channel' && !in_array($status, ['administrator', 'creator'], true)) {
+                    throw new \RuntimeException('ربات باید در کانال مدیر باشد تا بتواند محتوا منتشر کند.');
+                }
+                if ($chatType === 'channel' && $status === 'administrator' && $canPost === false) {
+                    throw new \RuntimeException('دسترسی ارسال پیام برای ربات در کانال فعال نیست.');
+                }
+                if ($chatType !== 'channel' && !in_array($status, ['creator', 'administrator', 'member'], true)
+                    && !($status === 'restricted' && $membership->json('result.is_member'))) {
+                    throw new \RuntimeException('ربات عضو مقصد تلگرام نیست.');
                 }
 
                 $botName = $bot->json('result.username');
@@ -147,7 +169,6 @@ class SocialAdminController extends Controller
                 'button' => 'ok',
             ]);
         } catch (\Throwable $exception) {
-            report($exception);
             return back()->with('alert', [
                 'title' => 'آزمایش اتصال ناموفق',
                 'text' => $exception instanceof \RuntimeException
