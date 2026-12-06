@@ -39,17 +39,18 @@ class SocialAdminController extends Controller
         $menus = $route->where('name',$request->path())->first() && $route->where('name',$request->path())->first()?
             $route->where('name',$request->path())->first()->menus:null;
         $wallet = Wallet::all($users);
+        $socialSettings = SocialSetting::find(1);
 
         return Inertia::render('Users/Admin/Public/social-index',['cart'=>[ 'products' => $cart->products,'count' => $cart->count,
         'price' => $cart->price,'discount'=> $cart->discount,'coupon' => $cart->coupon,'total' => $cart->total,
         'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'alert'=>$alert,'users' => $users,'socials'=> $socials,
             'notifications'=> $notifications,'companies' => $companies,'descriptions'=>$descriptions,'menus'=>$menus,
             'path'=>$request->path(),'wallet'=>$wallet,'socialSettings'=>[
-                'telegram_configured'=>(bool) optional(SocialSetting::find(1))->telegram_bot_token,
-                'telegram_chat_configured'=>(bool) optional(SocialSetting::find(1))->telegram_chat_id,
-                'instagram_configured'=>(bool) optional(SocialSetting::find(1))->instagram_access_token,
-                'instagram_user_configured'=>(bool) optional(SocialSetting::find(1))->instagram_user_id,
-                'instagram_graph_version'=>optional(SocialSetting::find(1))->instagram_graph_version ?: 'v22.0',
+                'telegram_configured'=>(bool) optional($socialSettings)->telegram_bot_token,
+                'telegram_chat_configured'=>(bool) optional($socialSettings)->telegram_chat_id,
+                'instagram_configured'=>(bool) optional($socialSettings)->instagram_access_token,
+                'instagram_user_configured'=>(bool) optional($socialSettings)->instagram_user_id,
+                'instagram_graph_version'=>optional($socialSettings)->instagram_graph_version ?: 'v22.0',
             ]]);
     }
 
@@ -69,7 +70,8 @@ class SocialAdminController extends Controller
             'instagram_graph_version' => ['required', 'string', 'regex:/^v[0-9]+\\.[0-9]+$/', 'max:20'],
         ]);
 
-        $settings = SocialSetting::find(1) ?? new SocialSetting(['id' => 1]);
+        $settings = SocialSetting::find(1) ?? new SocialSetting();
+        $settings->id = 1;
         foreach (['telegram_bot_token', 'telegram_chat_id', 'instagram_user_id', 'instagram_access_token'] as $key) {
             if (array_key_exists($key, $data) && $data[$key] !== null && $data[$key] !== '') {
                 $settings->{$key} = $data[$key];
