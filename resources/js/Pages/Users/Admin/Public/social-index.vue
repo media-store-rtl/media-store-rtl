@@ -42,7 +42,6 @@ const settingsForm = useForm({
     telegram_chat_id: '',
     instagram_user_id: '',
     instagram_access_token: '',
-    instagram_graph_version: props.socialSettings?.instagram_graph_version || 'v27.0',
 });
 
 const saveSocialSettings = () => settingsForm.put(route('socialAdmin.settings'), { preserveScroll: true });
@@ -250,9 +249,9 @@ const toggleMenu = (id) => {
                                                 <div v-if="settingsForm.errors.instagram_access_token" class="text-danger small mt-1">{{ settingsForm.errors.instagram_access_token }}</div>
                                             </div>
                                             <div class="mb-0">
-                                                <label class="form-label" for="instagram-graph-version">نسخه Graph API</label>
-                                                <input id="instagram-graph-version" v-model="settingsForm.instagram_graph_version" type="text" class="form-control" placeholder="v27.0">
-                                                <div v-if="settingsForm.errors.instagram_graph_version" class="text-danger small mt-1">{{ settingsForm.errors.instagram_graph_version }}</div>
+                                                <label class="form-label">نسخه Graph API</label>
+                                                <input :value="props.socialSettings?.instagram_graph_version || 'v27.0'" type="text" class="form-control" readonly>
+                                                <small class="form-text text-muted">نسخه از تنظیمات سرور خوانده می‌شود.</small>
                                             </div>
                                             <div class="social-connection-card__actions">
                                                 <button type="button" class="btn btn-outline-primary" @click="testInstagramConnection" :disabled="settingsForm.processing">
@@ -261,6 +260,7 @@ const toggleMenu = (id) => {
                                             </div>
                                         </article>
                                     </div>
+                                    <div v-if="settingsForm.errors.social_settings" class="text-danger small mt-2">{{ settingsForm.errors.social_settings }}</div>
 
                                     <div class="social-settings-footer">
                                         <div class="social-security-note"><i class="material-icons">lock</i><span>توکن‌ها به‌صورت رمزنگاری‌شده ذخیره می‌شوند و مقدار ذخیره‌شده در این صفحه نمایش داده نمی‌شود.</span></div>
