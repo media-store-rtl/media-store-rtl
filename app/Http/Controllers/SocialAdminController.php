@@ -1,121 +1,158 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Models\Cart;
-use App\Models\User;
-use Inertia\Inertia;
-use App\Models\Route;
-use App\Models\Social;
-use App\Models\SocialSetting;
-use App\Models\Company;
-use App\Models\Description;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use App\Http\Utilities\Wallet;
-use Illuminate\Support\Facades\Gate;
-use Symfony\Component\Console\Descriptor\Descriptor;
+use App\\Models\\Cart;
+use App\\Models\\User;
+use Inertia\\Inertia;
+use App\\Models\\Route;
+use App\\Models\\Social;
+use App\\Models\\Company;
+use App\\Models\\Description;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Http;
+use App\\Http\\Utilities\\Wallet;
+use Illuminate\\Support\\Facades\\Gate;
 
 class SocialAdminController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request,User $user,Social $social,Company $company,Route $route)
+    public function index(Request $request, User $user, Social $social, Company $company, Route $route)
     {
         $this->authorizeSocialSettings();
-        $oldCart = $request->session()->has('cart') ? $request->session()->get('cart'):null;
+        $oldCart = $request->session()->has('cart') ? $request->session()->get('cart') : null;
         $cart = new Cart($oldCart);
-        $alert = $request->session()->has('alert') ? $request->session()->get('alert'):null;
-        $users = $user->with(['image' => fn ($q) => $q->where('status', 4)])->with('file')->with('profile')->with('roles')->find(auth()->user()->id);
+        $alert = $request->session()->has('alert') ? $request->session()->get('alert') : null;
+        $users = $user->with(['image' => fn ($q) => $q->where('status', 4)])
+            ->with('file')->with('profile')->with('roles')->find(auth()->user()->id);
         $notifications = $users->unreadnotifications;
-        $id=$request->query();
+        $id = $request->query();
         $users->notifications->find($id)->MarkAsRead();
-        $socials = $social->with('menu')->orderBy('created_at','desc')->paginate(9);
+        $socials = $social->with('menu')->orderBy('created_at', 'desc')->paginate(9);
         $companies = $user->with('image')->first();
-        $descriptions = $route->where('name',$request->path())->first() && $route->where('name',$request->path())->first()->descriptions?
-            $route->where('name',$request->path())->first()->descriptions->first():null;
-        $menus = $route->where('name',$request->path())->first() && $route->where('name',$request->path())->first()?
-            $route->where('name',$request->path())->first()->menus:null;
+        $descriptions = $route->where('name', $request->path())->first()?->descriptions?->first();
+        $menus = $route->where('name', $request->path())->first()?->menus;
         $wallet = Wallet::all($users);
-        $socialSettings = SocialSetting::find(1);
 
-        return Inertia::render('Users/Admin/Public/social-index',['cart'=>[ 'products' => $cart->products,'count' => $cart->count,
-        'price' => $cart->price,'discount'=> $cart->discount,'coupon' => $cart->coupon,'total' => $cart->total,
-        'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'alert'=>$alert,'users' => $users,'socials'=> $socials,
-            'notifications'=> $notifications,'companies' => $companies,'descriptions'=>$descriptions,'menus'=>$menus,
-            'path'=>$request->path(),'wallet'=>$wallet,'socialSettings'=>[
-                'telegram_configured'=>(bool) optional($socialSettings)->telegram_bot_token,
-                'telegram_chat_configured'=>(bool) optional($socialSettings)->telegram_chat_id,
-                'instagram_configured'=>(bool) optional($socialSettings)->instagram_access_token,
-                'instagram_user_configured'=>(bool) optional($socialSettings)->instagram_user_id,
-                'instagram_graph_version'=>optional($socialSettings)->instagram_graph_version ?: 'v27.0',
-            ]]);
+        $telegramLink = $this->findChannelSocial('telegram')?->links;
+        $instagramLink = $this->findChannelSocial('instagram')?->links;
+
+        return Inertia::render('Users/Admin/Public/social-index', [
+            'cart' => [
+                'products' => $cart->products, 'count' => $cart->count, 'price' => $cart->price,
+                'discount' => $cart->discount, 'coupon' => $cart->coupon, 'total' => $cart->total,
+                'tax' => $cart->tax, 'col' => $cart->col, 'payment' => $cart->payment, 'balance' => $cart->balance,
+            ],
+            'alert' => $alert,
+            'users' => $users,
+            'socials' => $socials,
+            'notifications' => $notifications,
+            'companies' => $companies,
+            'descriptions' => $descriptions,
+            'menus' => $menus,
+            'path' => $request->path(),
+            'wallet' => $wallet,
+            'socialSettings' => [
+                'telegram_configured' => (bool) ($telegramLink?->social_token),
+                'telegram_chat_configured' => (bool) ($telegramLink?->social_id),
+                'instagram_configured' => (bool) ($instagramLink?->social_token),
+                'instagram_user_configured' => (bool) ($instagramLink?->social_id),
+                'instagram_graph_version' => config('services.instagram.graph_version', 'v27.0'),
+            ],
+        ]);
     }
 
-
     /**
-     * Save social publishing credentials. Secrets are never returned to the browser.
+     * Find the admin's social profile for a supported channel.
      */
+    private function findChannelSocial(string $channel): ?Social
+    {
+        $names = $channel === 'telegram'
+            ? ['تلگرام', 'Telegram']
+            : ['اینستاگرام', 'Instagram'];
+
+        return Social::query()
+            ->where('user_id', auth()->id())
+            ->whereHas('menu', function ($query) use ($names) {
+                $query->where(function ($nested) use ($names) {
+                    foreach ($names as $name) {
+                        $nested->orWhere('name', 'like', '%' . $name . '%');
+                    }
+                });
+            })
+            ->with('links')
+            ->first();
+    }
+
+    private function saveChannelCredentials(string $channel, ?string $socialId, ?string $token): void
+    {
+        $social = $this->findChannelSocial($channel);
+        if (!$social) {
+            throw new \\RuntimeException('ابتدا رکورد شبکه اجتماعی مربوطه را در بخش شبکه‌های اجتماعی ادمین ایجاد کنید.');
+        }
+
+        $link = $social->links()->firstOrNew();
+        $link->user_id = auth()->id();
+        $link->link = $link->link ?? '';
+        if ($socialId !== null && $socialId !== '') {
+            $link->social_id = $socialId;
+        }
+        if ($token !== null && $token !== '') {
+            $link->social_token = $token;
+        }
+        $link->status = $link->status ?? 1;
+        $link->save();
+    }
+
     public function saveSettings(Request $request)
     {
         $this->authorizeSocialSettings();
 
         $data = $request->validate([
-            'telegram_bot_token' => ['nullable', 'string', 'max:500'],
+            'telegram_bot_token' => ['nullable', 'string', 'max:4000'],
             'telegram_chat_id' => ['nullable', 'string', 'max:255'],
             'instagram_user_id' => ['nullable', 'string', 'max:255'],
             'instagram_access_token' => ['nullable', 'string', 'max:4000'],
-            'instagram_graph_version' => ['required', 'string', 'regex:/^v[0-9]+\\.[0-9]+$/', 'max:20'],
         ]);
 
-        $settings = SocialSetting::find(1) ?? new SocialSetting();
-        $settings->id = 1;
-        foreach (['telegram_bot_token', 'telegram_chat_id', 'instagram_user_id', 'instagram_access_token'] as $key) {
-            if (array_key_exists($key, $data) && $data[$key] !== null && $data[$key] !== '') {
-                $settings->{$key} = $data[$key];
-            }
+        try {
+            $this->saveChannelCredentials('telegram', $data['telegram_chat_id'] ?? null, $data['telegram_bot_token'] ?? null);
+            $this->saveChannelCredentials('instagram', $data['instagram_user_id'] ?? null, $data['instagram_access_token'] ?? null);
+        } catch (\\RuntimeException $exception) {
+            return back()->withErrors(['social_settings' => $exception->getMessage()]);
         }
-        $settings->instagram_graph_version = $data['instagram_graph_version'];
-        $settings->save();
 
         return redirect()->back()->with('alert', [
             'title' => 'تنظیمات شبکه‌های اجتماعی',
-            'text' => 'تنظیمات اتصال با موفقیت ذخیره شد.',
+            'text' => 'اطلاعات اتصال در رکوردهای مربوط به جدول links ذخیره شد.',
             'icon' => 'success',
             'button' => 'ok',
         ]);
     }
 
-
-    /**
-     * Verify stored social credentials without publishing any content.
-     */
     public function testConnection(Request $request, string $channel)
     {
         $this->authorizeSocialSettings();
         abort_unless(in_array($channel, ['telegram', 'instagram'], true), 404);
 
-        $settings = SocialSetting::find(1);
+        $social = $this->findChannelSocial($channel);
+        $link = $social?->links;
 
         try {
             if ($channel === 'telegram') {
-                $token = $settings?->telegram_bot_token ?: config('services.telegram.bot_token');
-                $chatId = $settings?->telegram_chat_id ?: config('services.telegram.chat_id');
+                $token = $link?->social_token ?: config('services.telegram.bot_token');
+                $chatId = $link?->social_id ?: config('services.telegram.chat_id');
                 if (!$token || !$chatId) {
-                    throw new \RuntimeException('توکن ربات و شناسه کانال را ابتدا تنظیم کنید.');
+                    throw new \\RuntimeException('توکن ربات و شناسه کانال را ابتدا ذخیره کنید.');
                 }
 
                 $bot = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getMe");
                 if (!$bot->successful() || !$bot->json('ok')) {
-                    throw new \RuntimeException('توکن ربات تلگرام معتبر نیست یا دسترسی برقرار نشد.');
+                    throw new \\RuntimeException('توکن ربات تلگرام معتبر نیست یا دسترسی برقرار نشد.');
                 }
 
                 $chat = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getChat", ['chat_id' => $chatId]);
                 if (!$chat->successful() || !$chat->json('ok')) {
-                    throw new \RuntimeException('توکن معتبر است، اما مقصد تلگرام در دسترس نیست.');
+                    throw new \\RuntimeException('توکن معتبر است، اما مقصد تلگرام در دسترس نیست.');
                 }
 
                 $membership = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getChatMember", [
@@ -123,32 +160,31 @@ class SocialAdminController extends Controller
                     'user_id' => $bot->json('result.id'),
                 ]);
                 if (!$membership->successful() || !$membership->json('ok')) {
-                    throw new \RuntimeException('وضعیت دسترسی ربات به مقصد تلگرام قابل بررسی نیست.');
+                    throw new \\RuntimeException('وضعیت دسترسی ربات به مقصد تلگرام قابل بررسی نیست.');
                 }
 
                 $status = $membership->json('result.status');
                 $chatType = $chat->json('result.type');
-                $canPost = $membership->json('result.can_post_messages');
                 if ($chatType === 'channel' && !in_array($status, ['administrator', 'creator'], true)) {
-                    throw new \RuntimeException('ربات باید در کانال مدیر باشد تا بتواند محتوا منتشر کند.');
+                    throw new \\RuntimeException('ربات باید در کانال مدیر باشد تا بتواند محتوا منتشر کند.');
                 }
-                if ($chatType === 'channel' && $status === 'administrator' && $canPost === false) {
-                    throw new \RuntimeException('دسترسی ارسال پیام برای ربات در کانال فعال نیست.');
+                if ($chatType === 'channel' && $status === 'administrator' && $membership->json('result.can_post_messages') === false) {
+                    throw new \\RuntimeException('دسترسی ارسال پیام برای ربات در کانال فعال نیست.');
                 }
                 if ($chatType !== 'channel' && !in_array($status, ['creator', 'administrator', 'member'], true)
                     && !($status === 'restricted' && $membership->json('result.is_member'))) {
-                    throw new \RuntimeException('ربات عضو مقصد تلگرام نیست.');
+                    throw new \\RuntimeException('ربات عضو مقصد تلگرام نیست.');
                 }
 
                 $botName = $bot->json('result.username');
                 $chatName = $chat->json('result.title') ?: $chat->json('result.username') ?: $chatId;
                 $message = "اتصال تلگرام موفق است. ربات: @{$botName}؛ مقصد: {$chatName}";
             } else {
-                $userId = $settings?->instagram_user_id ?: config('services.instagram.user_id');
-                $token = $settings?->instagram_access_token ?: config('services.instagram.access_token');
-                $version = $settings?->instagram_graph_version ?: config('services.instagram.graph_version', 'v27.0');
+                $userId = $link?->social_id ?: config('services.instagram.user_id');
+                $token = $link?->social_token ?: config('services.instagram.access_token');
+                $version = config('services.instagram.graph_version', 'v27.0');
                 if (!$userId || !$token) {
-                    throw new \RuntimeException('Instagram User ID و Access Token را ابتدا تنظیم کنید.');
+                    throw new \\RuntimeException('Instagram User ID و Access Token را ابتدا ذخیره کنید.');
                 }
 
                 $response = Http::timeout(15)->get("https://graph.facebook.com/{$version}/{$userId}", [
@@ -156,22 +192,19 @@ class SocialAdminController extends Controller
                     'access_token' => $token,
                 ]);
                 if (!$response->successful() || !$response->json('id')) {
-                    throw new \RuntimeException('اعتبار توکن یا شناسه حساب اینستاگرام تأیید نشد.');
+                    throw new \\RuntimeException('اعتبار توکن یا شناسه حساب اینستاگرام تأیید نشد.');
                 }
 
                 $message = 'اتصال اینستاگرام موفق است. حساب: @' . ($response->json('username') ?: $userId);
             }
 
             return back()->with('alert', [
-                'title' => 'آزمایش اتصال موفق',
-                'text' => $message,
-                'icon' => 'success',
-                'button' => 'ok',
+                'title' => 'آزمایش اتصال موفق', 'text' => $message, 'icon' => 'success', 'button' => 'ok',
             ]);
-        } catch (\Throwable $exception) {
+        } catch (\\Throwable $exception) {
             return back()->with('alert', [
                 'title' => 'آزمایش اتصال ناموفق',
-                'text' => $exception instanceof \RuntimeException
+                'text' => $exception instanceof \\RuntimeException
                     ? $exception->getMessage()
                     : 'ارتباط با سرویس برقرار نشد. تنظیمات و دسترسی سرور را بررسی کنید.',
                 'icon' => 'error',
