@@ -35,6 +35,17 @@ return [
         ],
     ],
 
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+    ],
+
+    'instagram' => [
+        'user_id' => env('INSTAGRAM_USER_ID'),
+        'access_token' => env('INSTAGRAM_ACCESS_TOKEN'),
+        'graph_version' => env('INSTAGRAM_GRAPH_VERSION', 'v22.0'),
+    ],
+
     'accounting' => [
         'url' => env('ACCOUNTING_URL'),
         'sso_secret' => env('ACCOUNTING_SSO_SECRET'),
