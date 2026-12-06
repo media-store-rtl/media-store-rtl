@@ -14,7 +14,7 @@ const errors = computed(() => usePage().props.errors);
 const props = defineProps({
     orders:Object,users:Object,products:Object,wallet:Number,menus:Object,times:{type: [Object, String],default: () => ({})},
     statuses:{type: [Object, String],default: () => ({})},alert:Object,subjects:{type: [Object, String],default: () => ({})},
-    notifications:Object,companies:Object,descriptions:Object,path:String,cart:Object
+    notifications:Object,companies:Object,descriptions:Object,path:String,cart:Object,telegramAvailable:Boolean
 });
 
 const validate = (text)=>{
@@ -93,6 +93,57 @@ const getPageUrl = (baseUrl, page) => {
         return newUrl;
     }
     return `${baseUrl}?page=${page}`; // در محیط سرور فقط این URL بدون query string
+};
+
+const telegramModalProduct = ref(null);
+const telegramSelected = ref(false);
+const telegramForm = useForm({ message: '' });
+
+const openTelegramShare = (product) => {
+    closeMenu();
+    telegramModalProduct.value = product;
+    telegramSelected.value = false;
+
+    let message = product.name || '';
+    if (product.slug && product.group?.name === 'قالب') {
+        message += `\n${window.location.origin}/website-templates/${product.slug}`;
+    } else if (product.slug && product.group?.name === 'فرم') {
+        message += `\n${window.location.origin}/form/${product.slug}`;
+    }
+
+    telegramForm.reset();
+    telegramForm.message = message;
+};
+
+const closeTelegramShare = () => {
+    telegramModalProduct.value = null;
+    telegramSelected.value = false;
+    telegramForm.reset();
+};
+
+const sendTelegramShare = () => {
+    if (!telegramSelected.value || !telegramModalProduct.value) {
+        validate('ابتدا مقصد ارسال را انتخاب کنید.');
+        return;
+    }
+
+    telegramForm.post(route('productAdmin.telegram.share', telegramModalProduct.value.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            swal.fire({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                icon: 'success',
+                title: 'محصول با موفقیت به تلگرام ارسال شد.'
+            });
+            closeTelegramShare();
+        },
+        onError: (formErrors) => {
+            validate(formErrors.message || 'ارسال به تلگرام انجام نشد.');
+        }
+    });
 };
 
 </script>
@@ -201,6 +252,7 @@ const getPageUrl = (baseUrl, page) => {
                                                 </button>
                                                 <div v-if="openMenu === product.id" class="dropdown-menu show">
                                                     <Link class="dropdown-item" :href="route('productAdmin.edit',[product.id])"> ویرایش</Link>
+                                                    <button v-if="props.telegramAvailable" type="button" class="dropdown-item" @click="openTelegramShare(product)">ارسال به شبکه‌های اجتماعی</button>
                                                     <Link v-if="product.status == 4 && product.group.name == 'قالب'" class="dropdown-item" :href="route('website-templates.show',[product.slug])">نمایش</Link>
                                                     <Link v-if="product.status == 4 && product.group.name == 'فرم'" class="dropdown-item" :href="route('form.show',[product.slug])">نمایش</Link>
                                                 </div>
@@ -254,5 +306,37 @@ const getPageUrl = (baseUrl, page) => {
                    <p v-else>گزینه ای یافت نشد.</p>
             </section >
             <Footer :companies="props.companies" />
+
+            <div v-if="telegramModalProduct" class="modal fade show" style="display: block; background: rgba(0, 0, 0, .45);" role="dialog" aria-modal="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">ارسال محصول به شبکه‌های اجتماعی</h5>
+                            <button type="button" class="btn-close" aria-label="بستن" @click="closeTelegramShare"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-3">شبکه‌های متصل</p>
+                            <label class="form-check d-flex align-items-center gap-2">
+                                <input v-model="telegramSelected" class="form-check-input" type="checkbox">
+                                <span class="form-check-label">تلگرام (Telegram)</span>
+                            </label>
+
+                            <div v-if="telegramSelected" class="mt-4">
+                                <label class="form-label">پیش‌نمایش و متن پیام</label>
+                                <textarea v-model="telegramForm.message" class="form-control" rows="6" maxlength="1024" placeholder="متن پیام را وارد کنید"></textarea>
+                                <small class="text-muted">حداکثر ۱۰۲۴ نویسه</small>
+                                <div v-if="telegramForm.errors.message" class="text-danger mt-2">{{ telegramForm.errors.message }}</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" @click="closeTelegramShare">انصراف</button>
+                            <button type="button" class="btn btn-primary" :disabled="!telegramSelected || telegramForm.processing" @click="sendTelegramShare">
+                                <span v-if="telegramForm.processing">در حال ارسال...</span>
+                                <span v-else>ارسال</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
     </main>
 </template>
