@@ -44,7 +44,7 @@ return new class extends Migration
 
             $table->index(['status', 'scheduled_at']);
             $table->index(['platform', 'status']);
-            $table->index(['blog_id', 'platform']);
+            $table->unique(['blog_id', 'platform'], 'social_publications_blog_platform_unique');
         });
     }
 
