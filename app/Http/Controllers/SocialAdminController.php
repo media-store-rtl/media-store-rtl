@@ -114,11 +114,21 @@ class SocialAdminController extends Controller
             'instagram_access_token' => ['nullable', 'string', 'max:4000'],
         ]);
 
-        try {
+        $telegramSubmitted = filled($data['telegram_bot_token'] ?? null) || filled($data['telegram_chat_id'] ?? null);
+        $instagramSubmitted = filled($data['instagram_user_id'] ?? null) || filled($data['instagram_access_token'] ?? null);
+
+        if ($telegramSubmitted && !$this->findChannelSocial('telegram')) {
+            return back()->withErrors(['social_settings' => 'رکورد تلگرام ادمین در بخش شبکه‌های اجتماعی پیدا نشد.']);
+        }
+        if ($instagramSubmitted && !$this->findChannelSocial('instagram')) {
+            return back()->withErrors(['social_settings' => 'رکورد اینستاگرام ادمین در بخش شبکه‌های اجتماعی پیدا نشد.']);
+        }
+
+        if ($telegramSubmitted) {
             $this->saveChannelCredentials('telegram', $data['telegram_chat_id'] ?? null, $data['telegram_bot_token'] ?? null);
+        }
+        if ($instagramSubmitted) {
             $this->saveChannelCredentials('instagram', $data['instagram_user_id'] ?? null, $data['instagram_access_token'] ?? null);
-        } catch (\\RuntimeException $exception) {
-            return back()->withErrors(['social_settings' => $exception->getMessage()]);
         }
 
         return redirect()->back()->with('alert', [
