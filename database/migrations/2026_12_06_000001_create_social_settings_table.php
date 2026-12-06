@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('telegram_chat_id')->nullable();
             $table->string('instagram_user_id')->nullable();
             $table->text('instagram_access_token')->nullable();
-            $table->string('instagram_graph_version', 20)->default('v22.0');
+            $table->string('instagram_graph_version', 20)->default('v27.0');
             $table->timestamps();
         });
     }
