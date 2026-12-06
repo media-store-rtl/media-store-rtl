@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Blog;
-use App\\Models\\Product;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Gate;
-use Illuminate\\Support\\Facades\\Http;
+use App\Models\Blog;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 
 class SocialPublishController extends Controller
 {
@@ -36,7 +36,7 @@ class SocialPublishController extends Controller
                 $results[$channel] = $channel === 'telegram'
                     ? $this->publishTelegram($content, $data['caption'])
                     : $this->publishInstagram($content, $data['caption']);
-            } catch (\\Throwable $exception) {
+            } catch (\Throwable $exception) {
                 report($exception);
                 $results[$channel] = ['success' => false, 'message' => 'خطای ارتباط با سرویس انتشار'];
             }
