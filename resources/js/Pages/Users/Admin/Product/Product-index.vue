@@ -65,7 +65,7 @@ const publishForm = useForm({ channels: [], caption: '' });
 const openPublishModal = (product) => {
     publishTarget.value = product;
     publishForm.reset();
-    publishForm.caption = [product.name, product.text].filter(Boolean).join('\\n\\n').replace(/<[^>]*>/g, '').slice(0, 4096);
+    publishForm.caption = [product.name, product.text].filter(Boolean).join('\n\n').replace(/<[^>]*>/g, '').slice(0, 4096);
     showPublishModal.value = true;
     closeMenu();
 };
