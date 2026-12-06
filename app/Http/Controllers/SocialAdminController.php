@@ -1,18 +1,18 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Cart;
-use App\\Models\\User;
-use Inertia\\Inertia;
-use App\\Models\\Route;
-use App\\Models\\Social;
-use App\\Models\\Company;
-use App\\Models\\Description;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Http;
-use App\\Http\\Utilities\\Wallet;
-use Illuminate\\Support\\Facades\\Gate;
+use App\Models\Cart;
+use App\Models\User;
+use Inertia\Inertia;
+use App\Models\Route;
+use App\Models\Social;
+use App\Models\Company;
+use App\Models\Description;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use App\Http\Utilities\Wallet;
+use Illuminate\Support\Facades\Gate;
 
 class SocialAdminController extends Controller
 {
@@ -87,7 +87,7 @@ class SocialAdminController extends Controller
     {
         $social = $this->findChannelSocial($channel);
         if (!$social) {
-            throw new \\RuntimeException('ابتدا رکورد شبکه اجتماعی مربوطه را در بخش شبکه‌های اجتماعی ادمین ایجاد کنید.');
+            throw new \RuntimeException('ابتدا رکورد شبکه اجتماعی مربوطه را در بخش شبکه‌های اجتماعی ادمین ایجاد کنید.');
         }
 
         $link = $social->links()->firstOrNew();
@@ -152,17 +152,17 @@ class SocialAdminController extends Controller
                 $token = $link?->social_token ?: config('services.telegram.bot_token');
                 $chatId = $link?->social_id ?: config('services.telegram.chat_id');
                 if (!$token || !$chatId) {
-                    throw new \\RuntimeException('توکن ربات و شناسه کانال را ابتدا ذخیره کنید.');
+                    throw new \RuntimeException('توکن ربات و شناسه کانال را ابتدا ذخیره کنید.');
                 }
 
                 $bot = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getMe");
                 if (!$bot->successful() || !$bot->json('ok')) {
-                    throw new \\RuntimeException('توکن ربات تلگرام معتبر نیست یا دسترسی برقرار نشد.');
+                    throw new \RuntimeException('توکن ربات تلگرام معتبر نیست یا دسترسی برقرار نشد.');
                 }
 
                 $chat = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getChat", ['chat_id' => $chatId]);
                 if (!$chat->successful() || !$chat->json('ok')) {
-                    throw new \\RuntimeException('توکن معتبر است، اما مقصد تلگرام در دسترس نیست.');
+                    throw new \RuntimeException('توکن معتبر است، اما مقصد تلگرام در دسترس نیست.');
                 }
 
                 $membership = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getChatMember", [
@@ -170,20 +170,20 @@ class SocialAdminController extends Controller
                     'user_id' => $bot->json('result.id'),
                 ]);
                 if (!$membership->successful() || !$membership->json('ok')) {
-                    throw new \\RuntimeException('وضعیت دسترسی ربات به مقصد تلگرام قابل بررسی نیست.');
+                    throw new \RuntimeException('وضعیت دسترسی ربات به مقصد تلگرام قابل بررسی نیست.');
                 }
 
                 $status = $membership->json('result.status');
                 $chatType = $chat->json('result.type');
                 if ($chatType === 'channel' && !in_array($status, ['administrator', 'creator'], true)) {
-                    throw new \\RuntimeException('ربات باید در کانال مدیر باشد تا بتواند محتوا منتشر کند.');
+                    throw new \RuntimeException('ربات باید در کانال مدیر باشد تا بتواند محتوا منتشر کند.');
                 }
                 if ($chatType === 'channel' && $status === 'administrator' && $membership->json('result.can_post_messages') === false) {
-                    throw new \\RuntimeException('دسترسی ارسال پیام برای ربات در کانال فعال نیست.');
+                    throw new \RuntimeException('دسترسی ارسال پیام برای ربات در کانال فعال نیست.');
                 }
                 if ($chatType !== 'channel' && !in_array($status, ['creator', 'administrator', 'member'], true)
                     && !($status === 'restricted' && $membership->json('result.is_member'))) {
-                    throw new \\RuntimeException('ربات عضو مقصد تلگرام نیست.');
+                    throw new \RuntimeException('ربات عضو مقصد تلگرام نیست.');
                 }
 
                 $botName = $bot->json('result.username');
@@ -194,7 +194,7 @@ class SocialAdminController extends Controller
                 $token = $link?->social_token ?: config('services.instagram.access_token');
                 $version = config('services.instagram.graph_version', 'v27.0');
                 if (!$userId || !$token) {
-                    throw new \\RuntimeException('Instagram User ID و Access Token را ابتدا ذخیره کنید.');
+                    throw new \RuntimeException('Instagram User ID و Access Token را ابتدا ذخیره کنید.');
                 }
 
                 $response = Http::timeout(15)->get("https://graph.facebook.com/{$version}/{$userId}", [
@@ -202,7 +202,7 @@ class SocialAdminController extends Controller
                     'access_token' => $token,
                 ]);
                 if (!$response->successful() || !$response->json('id')) {
-                    throw new \\RuntimeException('اعتبار توکن یا شناسه حساب اینستاگرام تأیید نشد.');
+                    throw new \RuntimeException('اعتبار توکن یا شناسه حساب اینستاگرام تأیید نشد.');
                 }
 
                 $message = 'اتصال اینستاگرام موفق است. حساب: @' . ($response->json('username') ?: $userId);
@@ -211,10 +211,10 @@ class SocialAdminController extends Controller
             return back()->with('alert', [
                 'title' => 'آزمایش اتصال موفق', 'text' => $message, 'icon' => 'success', 'button' => 'ok',
             ]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             return back()->with('alert', [
                 'title' => 'آزمایش اتصال ناموفق',
-                'text' => $exception instanceof \\RuntimeException
+                'text' => $exception instanceof \RuntimeException
                     ? $exception->getMessage()
                     : 'ارتباط با سرویس برقرار نشد. تنظیمات و دسترسی سرور را بررسی کنید.',
                 'icon' => 'error',
