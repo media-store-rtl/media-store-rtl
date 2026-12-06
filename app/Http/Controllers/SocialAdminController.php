@@ -51,7 +51,7 @@ class SocialAdminController extends Controller
                 'telegram_chat_configured'=>(bool) optional($socialSettings)->telegram_chat_id,
                 'instagram_configured'=>(bool) optional($socialSettings)->instagram_access_token,
                 'instagram_user_configured'=>(bool) optional($socialSettings)->instagram_user_id,
-                'instagram_graph_version'=>optional($socialSettings)->instagram_graph_version ?: 'v22.0',
+                'instagram_graph_version'=>optional($socialSettings)->instagram_graph_version ?: 'v27.0',
             ]]);
     }
 
@@ -146,7 +146,7 @@ class SocialAdminController extends Controller
             } else {
                 $userId = $settings?->instagram_user_id ?: config('services.instagram.user_id');
                 $token = $settings?->instagram_access_token ?: config('services.instagram.access_token');
-                $version = $settings?->instagram_graph_version ?: config('services.instagram.graph_version', 'v22.0');
+                $version = $settings?->instagram_graph_version ?: config('services.instagram.graph_version', 'v27.0');
                 if (!$userId || !$token) {
                     throw new \RuntimeException('Instagram User ID و Access Token را ابتدا تنظیم کنید.');
                 }
