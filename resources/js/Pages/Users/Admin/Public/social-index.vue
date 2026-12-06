@@ -187,47 +187,87 @@ const toggleMenu = (id) => {
                             <Aside class="col-lg-3 border-end" />
                             <div class="col-lg-9">
                                     <section class="content-body p-xl-4">
-                            <section class="card mb-4 p-4">
-                                <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+                            <section class="social-settings-panel mb-4">
+                                <div class="social-settings-heading">
+                                    <div class="social-settings-heading__icon"><i class="material-icons">hub</i></div>
                                     <div>
-                                        <h5 class="mb-1">تنظیمات اتصال شبکه‌های اجتماعی</h5>
-                                        <small class="text-muted">اطلاعات محرمانه رمزنگاری می‌شوند و مقدار ذخیره‌شده نمایش داده نمی‌شود.</small>
+                                        <h5 class="mb-1">اتصال به شبکه‌های اجتماعی</h5>
+                                        <p class="mb-0">اطلاعات دسترسی را یک‌بار ثبت کنید تا امکان آزمایش اتصال و انتشار محتوا فراهم شود.</p>
                                     </div>
                                 </div>
+
                                 <form @submit.prevent="saveSocialSettings">
-                                    <div class="row">
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">توکن ربات تلگرام</label>
-                                            <input v-model="settingsForm.telegram_bot_token" type="password" class="form-control" autocomplete="new-password" placeholder="برای حفظ توکن فعلی خالی بگذارید">
-                                            <small class="text-muted">{{ props.socialSettings?.telegram_configured ? 'توکن ثبت شده است.' : 'توکنی ثبت نشده است.' }}</small>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">شناسه کانال یا چت تلگرام</label>
-                                            <input v-model="settingsForm.telegram_chat_id" type="text" class="form-control" placeholder="مثلاً @channel یا شناسه عددی">
-                                            <small class="text-muted">{{ props.socialSettings?.telegram_chat_configured ? 'شناسه ثبت شده است.' : 'شناسه ثبت نشده است.' }}</small>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">Instagram User ID</label>
-                                            <input v-model="settingsForm.instagram_user_id" type="text" class="form-control">
-                                            <small class="text-muted">{{ props.socialSettings?.instagram_user_configured ? 'شناسه ثبت شده است.' : 'شناسه ثبت نشده است.' }}</small>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">Instagram Access Token</label>
-                                            <input v-model="settingsForm.instagram_access_token" type="password" class="form-control" autocomplete="new-password" placeholder="برای حفظ توکن فعلی خالی بگذارید">
-                                            <small class="text-muted">{{ props.socialSettings?.instagram_configured ? 'توکن ثبت شده است.' : 'توکنی ثبت نشده است.' }}</small>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">نسخه Graph API</label>
-                                            <input v-model="settingsForm.instagram_graph_version" type="text" class="form-control" placeholder="v27.0">
-                                            <div v-if="settingsForm.errors.instagram_graph_version" class="text-danger small">{{ settingsForm.errors.instagram_graph_version }}</div>
-                                        </div>
+                                    <div class="social-settings-grid">
+                                        <article class="social-connection-card">
+                                            <div class="social-connection-card__top">
+                                                <div class="social-brand social-brand--telegram"><i class="material-icons">send</i></div>
+                                                <div class="flex-grow-1">
+                                                    <h6 class="mb-1">تلگرام</h6>
+                                                    <span class="social-connection-status" :class="props.socialSettings?.telegram_configured && props.socialSettings?.telegram_chat_configured ? 'is-configured' : 'is-missing'">
+                                                        <span></span>{{ props.socialSettings?.telegram_configured && props.socialSettings?.telegram_chat_configured ? 'اطلاعات اتصال ثبت شده' : 'نیازمند تکمیل اطلاعات' }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="telegram-bot-token">توکن ربات (Bot Token)</label>
+                                                <input id="telegram-bot-token" v-model="settingsForm.telegram_bot_token" type="password" class="form-control" autocomplete="new-password" placeholder="توکن ربات را وارد کنید">
+                                                <small class="form-text text-muted">{{ props.socialSettings?.telegram_configured ? 'توکن قبلی ذخیره است؛ برای حفظ آن این فیلد را خالی بگذارید.' : 'توکن را از BotFather دریافت کنید.' }}</small>
+                                                <div v-if="settingsForm.errors.telegram_bot_token" class="text-danger small mt-1">{{ settingsForm.errors.telegram_bot_token }}</div>
+                                            </div>
+                                            <div class="mb-0">
+                                                <label class="form-label" for="telegram-chat-id">شناسه کانال یا گروه (Chat ID)</label>
+                                                <input id="telegram-chat-id" v-model="settingsForm.telegram_chat_id" type="text" class="form-control" placeholder="@channel یا شناسه عددی">
+                                                <small class="form-text text-muted">{{ props.socialSettings?.telegram_chat_configured ? 'شناسه قبلی ذخیره است.' : 'ربات باید به کانال یا گروه اضافه شده باشد.' }}</small>
+                                                <div v-if="settingsForm.errors.telegram_chat_id" class="text-danger small mt-1">{{ settingsForm.errors.telegram_chat_id }}</div>
+                                            </div>
+                                            <div class="social-connection-card__actions">
+                                                <button type="button" class="btn btn-outline-primary" @click="testTelegramConnection" :disabled="settingsForm.processing">
+                                                    <i class="material-icons">wifi_tethering</i> آزمایش اتصال تلگرام
+                                                </button>
+                                            </div>
+                                        </article>
+
+                                        <article class="social-connection-card">
+                                            <div class="social-connection-card__top">
+                                                <div class="social-brand social-brand--instagram"><i class="material-icons">photo_camera</i></div>
+                                                <div class="flex-grow-1">
+                                                    <h6 class="mb-1">اینستاگرام</h6>
+                                                    <span class="social-connection-status" :class="props.socialSettings?.instagram_configured && props.socialSettings?.instagram_user_configured ? 'is-configured' : 'is-missing'">
+                                                        <span></span>{{ props.socialSettings?.instagram_configured && props.socialSettings?.instagram_user_configured ? 'اطلاعات اتصال ثبت شده' : 'نیازمند تکمیل اطلاعات' }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="instagram-user-id">شناسه حساب (Instagram User ID)</label>
+                                                <input id="instagram-user-id" v-model="settingsForm.instagram_user_id" type="text" class="form-control" placeholder="شناسه عددی حساب حرفه‌ای">
+                                                <small class="form-text text-muted">{{ props.socialSettings?.instagram_user_configured ? 'شناسه قبلی ذخیره است.' : 'حساب باید Professional (Business یا Creator) باشد.' }}</small>
+                                                <div v-if="settingsForm.errors.instagram_user_id" class="text-danger small mt-1">{{ settingsForm.errors.instagram_user_id }}</div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="instagram-access-token">توکن دسترسی (Access Token)</label>
+                                                <input id="instagram-access-token" v-model="settingsForm.instagram_access_token" type="password" class="form-control" autocomplete="new-password" placeholder="توکن دسترسی را وارد کنید">
+                                                <small class="form-text text-muted">{{ props.socialSettings?.instagram_configured ? 'توکن قبلی ذخیره است؛ برای حفظ آن این فیلد را خالی بگذارید.' : 'توکن باید مجوزهای لازم برای دسترسی به حساب را داشته باشد.' }}</small>
+                                                <div v-if="settingsForm.errors.instagram_access_token" class="text-danger small mt-1">{{ settingsForm.errors.instagram_access_token }}</div>
+                                            </div>
+                                            <div class="mb-0">
+                                                <label class="form-label" for="instagram-graph-version">نسخه Graph API</label>
+                                                <input id="instagram-graph-version" v-model="settingsForm.instagram_graph_version" type="text" class="form-control" placeholder="v27.0">
+                                                <div v-if="settingsForm.errors.instagram_graph_version" class="text-danger small mt-1">{{ settingsForm.errors.instagram_graph_version }}</div>
+                                            </div>
+                                            <div class="social-connection-card__actions">
+                                                <button type="button" class="btn btn-outline-primary" @click="testInstagramConnection" :disabled="settingsForm.processing">
+                                                    <i class="material-icons">wifi_tethering</i> آزمایش اتصال اینستاگرام
+                                                </button>
+                                            </div>
+                                        </article>
                                     </div>
-                                    <button type="submit" class="btn btn-primary" :disabled="settingsForm.processing">
-                                        {{ settingsForm.processing ? 'در حال ذخیره...' : 'ذخیره تنظیمات اتصال' }}
-                                    </button>
-                                    <div class="d-flex flex-wrap gap-2 mt-3">
-                                        <button type="button" class="btn btn-outline-primary" @click="testTelegramConnection">آزمایش اتصال تلگرام</button>
-                                        <button type="button" class="btn btn-outline-primary" @click="testInstagramConnection">آزمایش اتصال اینستاگرام</button>
+
+                                    <div class="social-settings-footer">
+                                        <div class="social-security-note"><i class="material-icons">lock</i><span>توکن‌ها به‌صورت رمزنگاری‌شده ذخیره می‌شوند و مقدار ذخیره‌شده در این صفحه نمایش داده نمی‌شود.</span></div>
+                                        <button type="submit" class="btn btn-primary social-save-button" :disabled="settingsForm.processing">
+                                            <i class="material-icons">{{ settingsForm.processing ? 'hourglass_top' : 'save' }}</i>
+                                            {{ settingsForm.processing ? 'در حال ذخیره...' : 'ذخیره تنظیمات اتصال' }}
+                                        </button>
                                     </div>
                                 </form>
                             </section>
@@ -334,3 +374,4 @@ const toggleMenu = (id) => {
             <Footer :companies="props.companies" />
         </main>
 </template>
+\n\n<style scoped>\n.social-settings-panel{background:#fff;border:1px solid #e8edf3;border-radius:16px;padding:24px;box-shadow:0 8px 28px rgba(31,45,61,.045)}\n.social-settings-heading{display:flex;align-items:center;gap:14px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid #edf0f4}\n.social-settings-heading__icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#eef4ff;color:#315fba}\n.social-settings-heading h5{font-size:17px;font-weight:700;color:#253247}\n.social-settings-heading p{font-size:12px;color:#7a8798}\n.social-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}\n.social-connection-card{border:1px solid #e9edf2;border-radius:13px;padding:19px;background:#fcfdff}\n.social-connection-card__top{display:flex;align-items:center;gap:12px;margin-bottom:20px}\n.social-connection-card__top h6{font-size:15px;font-weight:700;color:#253247}\n.social-brand{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}\n.social-brand .material-icons{font-size:21px}\n.social-brand--telegram{background:#e8f5ff;color:#168acb}\n.social-brand--instagram{background:#fff0f5;color:#c04479}\n.social-connection-status{display:inline-flex;align-items:center;gap:6px;font-size:11px}\n.social-connection-status>span{width:7px;height:7px;border-radius:50%;background:currentColor}\n.social-connection-status.is-configured{color:#16845b}\n.social-connection-status.is-missing{color:#b7791f}\n.social-connection-card .form-label{font-size:12px;font-weight:600;color:#455267;margin-bottom:7px}\n.social-connection-card .form-control{min-height:42px;border-color:#dfe5ec;border-radius:8px;font-size:13px}\n.social-connection-card .form-control:focus{border-color:#86a8e8;box-shadow:0 0 0 3px rgba(49,95,186,.09)}\n.social-connection-card .form-text{display:block;font-size:10px;line-height:1.8;margin-top:5px}\n.social-connection-card__actions{margin-top:19px;padding-top:15px;border-top:1px solid #edf0f4}\n.social-connection-card__actions .btn,.social-save-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;font-size:12px;padding:9px 13px}\n.social-connection-card__actions .material-icons,.social-save-button .material-icons{font-size:17px}\n.social-settings-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid #edf0f4}\n.social-security-note{display:flex;align-items:center;gap:8px;color:#718096;font-size:11px;line-height:1.8}\n.social-security-note .material-icons{font-size:18px;color:#29936c}\n.social-save-button{min-width:190px;padding:11px 16px}\n@media(max-width:767px){.social-settings-panel{padding:16px}.social-settings-grid{grid-template-columns:1fr}.social-settings-footer{align-items:stretch;flex-direction:column}.social-save-button{width:100%}}\n</style>\n
