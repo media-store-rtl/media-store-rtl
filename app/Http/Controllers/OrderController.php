@@ -834,9 +834,7 @@ class OrderController extends Controller
             $url = route('verify');//$cart->payment - $wallet
             $invoice = (new Invoice)->amount($cart->payment - $wallet);
             $invoice->detail(['user_id' => auth()->user()->id]);
-            $ShetabitPayment = ShetabitPayment::via('behpardakht')->callbackUrl($url)->purchase($invoice, function($driver, $transactionId){
-
-            });
+            try {\n                $ShetabitPayment = ShetabitPayment::via('behpardakht')->callbackUrl($url)->purchase($invoice, function($driver, $transactionId){\n\n                });\n            } catch (\\Shetabit\\Multipay\\Exceptions\\PurchaseFailedException $exception) {\n                $request->session()->flash('alert', [\n                    'title' => 'خطای پرداخت',\n                    'text' => 'پرداخت انجام نشد: ' . $exception->getMessage(),\n                    'icon' => 'error',\n                    'button' => 'ok',\n                ]);\n\n                return redirect()->back();\n            }
             
             $uuid = $invoice->getUuid(); 
             $transactionId = $invoice->getTransactionId();
@@ -852,9 +850,7 @@ class OrderController extends Controller
             $url = route('verify');
             $invoice = (new Invoice)->amount($cart->payment - $wallet); 
             $invoice->detail(['user_id' => auth()->user()->id]);
-            $ShetabitPayment = ShetabitPayment::via('sepehr')->callbackUrl($url)->purchase($invoice, function($driver, $transactionId){
-
-            });
+            try {\n                $ShetabitPayment = ShetabitPayment::via('sepehr')->callbackUrl($url)->purchase($invoice, function($driver, $transactionId){\n\n                });\n            } catch (\\Shetabit\\Multipay\\Exceptions\\PurchaseFailedException $exception) {\n                $request->session()->flash('alert', [\n                    'title' => 'خطای پرداخت',\n                    'text' => 'پرداخت انجام نشد: ' . $exception->getMessage(),\n                    'icon' => 'error',\n                    'button' => 'ok',\n                ]);\n\n                return redirect()->back();\n            }
 
             $uuid = $invoice->getUuid(); 
             $transactionId = $invoice->getTransactionId();
@@ -870,9 +866,7 @@ class OrderController extends Controller
             $url = route('verify'); // 
             $invoice = (new Invoice)->amount($cart->payment - $wallet);
             $invoice->detail(['user_id' => auth()->user()->id]);
-            $ShetabitPayment = ShetabitPayment::via('sep')->callbackUrl($url)->purchase($invoice, function($driver, $transactionId){
-                
-            });
+            try {\n                $ShetabitPayment = ShetabitPayment::via('sep')->callbackUrl($url)->purchase($invoice, function($driver, $transactionId){\n\n                });\n            } catch (\\Shetabit\\Multipay\\Exceptions\\PurchaseFailedException $exception) {\n                $request->session()->flash('alert', [\n                    'title' => 'خطای پرداخت',\n                    'text' => 'پرداخت انجام نشد: ' . $exception->getMessage(),\n                    'icon' => 'error',\n                    'button' => 'ok',\n                ]);\n\n                return redirect()->back();\n            }
 
             $uuid = $invoice->getUuid(); 
             $transactionId = $invoice->getTransactionId();
