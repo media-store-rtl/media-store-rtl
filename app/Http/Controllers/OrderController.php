@@ -838,7 +838,7 @@ class OrderController extends Controller
                 $ShetabitPayment = ShetabitPayment::via('behpardakht')->callbackUrl($url)->purchase($invoice, function($driver, $transactionId){
 
                 });
-            } catch (\\Shetabit\\Multipay\\Exceptions\\PurchaseFailedException $exception) {
+            } catch (\Shetabit\Multipay\Exceptions\PurchaseFailedException $exception) {
                 $request->session()->flash('alert', [
                     'title' => 'خطای پرداخت',
                     'text' => 'پرداخت انجام نشد: ' . $exception->getMessage(),
@@ -867,7 +867,7 @@ class OrderController extends Controller
                 $ShetabitPayment = ShetabitPayment::via('sepehr')->callbackUrl($url)->purchase($invoice, function($driver, $transactionId){
 
                 });
-            } catch (\\Shetabit\\Multipay\\Exceptions\\PurchaseFailedException $exception) {
+            } catch (\Shetabit\Multipay\Exceptions\PurchaseFailedException $exception) {
                 $request->session()->flash('alert', [
                     'title' => 'خطای پرداخت',
                     'text' => 'پرداخت انجام نشد: ' . $exception->getMessage(),
@@ -896,7 +896,7 @@ class OrderController extends Controller
                 $ShetabitPayment = ShetabitPayment::via('sep')->callbackUrl($url)->purchase($invoice, function($driver, $transactionId){
 
                 });
-            } catch (\\Shetabit\\Multipay\\Exceptions\\PurchaseFailedException $exception) {
+            } catch (\Shetabit\Multipay\Exceptions\PurchaseFailedException $exception) {
                 $request->session()->flash('alert', [
                     'title' => 'خطای پرداخت',
                     'text' => 'پرداخت انجام نشد: ' . $exception->getMessage(),
