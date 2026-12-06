@@ -1,14 +1,14 @@
 <?php
 
-namespace Tests\\Unit;
+namespace Tests\Unit;
 
-use App\\Http\\Controllers\\SocialPublishController;
-use App\\Models\\Link;
-use Illuminate\\Support\\Facades\\URL;
-use Illuminate\\Database\\Schema\\Blueprint;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Schema;
-use Tests\\TestCase;
+use App\Http\Controllers\SocialPublishController;
+use App\Models\Link;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
 use ReflectionMethod;
 
 class SocialSettingTest extends TestCase
@@ -58,7 +58,7 @@ class SocialSettingTest extends TestCase
         $link = new Link();
         $link->user_id = 1;
         $link->link = '';
-        $link->linkable_type = 'App\\Models\\Social';
+        $link->linkable_type = 'App\Models\Social';
         $link->linkable_id = 1;
         $link->social_id = '@test-channel';
         $link->social_token = 'telegram-secret-token';
