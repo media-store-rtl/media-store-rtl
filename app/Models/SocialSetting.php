@@ -15,6 +15,11 @@ class SocialSetting extends Model
         'instagram_graph_version',
     ];
 
+    protected $hidden = [
+        'telegram_bot_token',
+        'instagram_access_token',
+    ];
+
     protected $casts = [
         'telegram_bot_token' => 'encrypted',
         'instagram_access_token' => 'encrypted',
