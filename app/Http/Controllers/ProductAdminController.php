@@ -211,7 +211,7 @@ class ProductAdminController extends Controller
         $bridgeUrl = rtrim((string) env('TELEGRAM_BRIDGE_URL'), '/');
         $bridgeSecret = (string) env('TELEGRAM_BRIDGE_SECRET');
 
-        \\Illuminate\\Support\\Facades\\Log::info('Telegram bridge configuration check', [
+        \Illuminate\Support\Facades\Log::info('Telegram bridge configuration check', [
             'url_present' => $bridgeUrl !== '',
             'secret_present' => $bridgeSecret !== '',
             'request_host' => $request->getHost(),
