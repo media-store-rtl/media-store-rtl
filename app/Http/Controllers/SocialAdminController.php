@@ -103,11 +103,15 @@ class SocialAdminController extends Controller
 
             if($socials)
             {
-                $socialRecord->links()->updateOrCreate([], [
-                    'user_id' => auth()->user()->id,
-                    'social_id' => $request->social_id,
-                    'social_token' => $request->social_token,
-                ]);
+                $linkRecord = $socialRecord->links;
+
+                if($linkRecord)
+                {
+                    $linkRecord->update([
+                        'social_id' => $request->social_id,
+                        'social_token' => $request->social_token,
+                    ]);
+                }
             }
 
             if($socials)
