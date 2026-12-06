@@ -2,6 +2,7 @@
 declare(strict_types=1);
 session_name('media_publisher_install');
 session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Strict']);
+if (is_file(__DIR__ . '/installed.lock')) { header('Location: index.php'); exit; }
 function esc(string $v):string{return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 $error='';$done=false;
 if($_SERVER['REQUEST_METHOD']==='POST'){
