@@ -9,6 +9,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
+use ReflectionMethod;
 
 class SocialSettingTest extends TestCase
 {
@@ -75,7 +76,7 @@ class SocialSettingTest extends TestCase
         ]);
 
         $content = (object) ['image' => (object) ['url' => 'images/test.jpg']];
-        $method = new \ReflectionMethod(SocialPublishController::class, 'publishTelegram');
+        $method = new ReflectionMethod(SocialPublishController::class, 'publishTelegram');
         $result = $method->invoke(new SocialPublishController(), $content, str_repeat('x', 1025));
 
         $this->assertFalse($result['success']);
@@ -92,7 +93,7 @@ class SocialSettingTest extends TestCase
         URL::forceScheme('http');
 
         $content = (object) ['image' => (object) ['url' => 'images/test.jpg']];
-        $method = new \ReflectionMethod(SocialPublishController::class, 'publishInstagram');
+        $method = new ReflectionMethod(SocialPublishController::class, 'publishInstagram');
         $result = $method->invoke(new SocialPublishController(), $content, 'Test caption');
 
         $this->assertFalse($result['success']);
