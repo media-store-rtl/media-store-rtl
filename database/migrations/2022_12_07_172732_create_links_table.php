@@ -20,6 +20,8 @@ class CreateLinksTable extends Migration
             $table->string('link');
             $table->morphs('linkable');
             $table->boolean('status')->default(0);
+            $table->string('social_id')->nullable();
+            $table->text('social_token')->nullable();
             $table->timestamps();
         });
     }
