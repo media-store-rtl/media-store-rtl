@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use App\Http\Controllers\SocialPublishController;
 use App\Models\SocialSetting;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -64,4 +66,37 @@ class SocialSettingTest extends TestCase
         $this->assertArrayNotHasKey('instagram_access_token', $serialized);
         $this->assertArrayHasKey('instagram_graph_version', $serialized);
     }
+
+    public function test_telegram_photo_caption_over_limit_is_rejected_without_truncation(): void
+    {
+        config([
+            'services.telegram.bot_token' => 'test-token',
+            'services.telegram.chat_id' => '@test-channel',
+        ]);
+
+        $content = (object) ['image' => (object) ['url' => 'images/test.jpg']];
+        $method = new \\ReflectionMethod(SocialPublishController::class, 'publishTelegram');
+        $result = $method->invoke(new SocialPublishController(), $content, str_repeat('x', 1025));
+
+        $this->assertFalse($result['success']);
+        $this->assertStringContainsString('۱۰۲۴', $result['message']);
+    }
+
+    public function test_instagram_rejects_non_https_image_urls(): void
+    {
+        config([
+            'services.instagram.user_id' => '123456',
+            'services.instagram.access_token' => 'test-token',
+            'services.instagram.graph_version' => 'v27.0',
+        ]);
+        URL::forceScheme('http');
+
+        $content = (object) ['image' => (object) ['url' => 'images/test.jpg']];
+        $method = new \\ReflectionMethod(SocialPublishController::class, 'publishInstagram');
+        $result = $method->invoke(new SocialPublishController(), $content, 'Test caption');
+
+        $this->assertFalse($result['success']);
+        $this->assertStringContainsString('HTTPS', $result['message']);
+    }
+
 }
