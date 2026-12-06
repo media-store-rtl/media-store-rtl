@@ -4,10 +4,11 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'app/Models/SocialSetting.php'
+      - 'app/Models/Link.php'
+      - 'app/Models/Social.php'
       - 'app/Http/Controllers/SocialAdminController.php'
       - 'app/Http/Controllers/SocialPublishController.php'
-      - 'database/migrations/*social_settings*'
+      - 'database/migrations/2022_12_07_172732_create_links_table.php'
       - 'tests/Unit/SocialSettingTest.php'
       - 'resources/js/Pages/Users/Admin/Public/social-index.vue'
       - 'resources/js/Pages/Users/Admin/Public/social-edit.vue'
