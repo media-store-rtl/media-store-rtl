@@ -10,6 +10,7 @@ on:
       - 'database/migrations/*social_settings*'
       - 'tests/Unit/SocialSettingTest.php'
       - 'resources/js/Pages/Users/Admin/Public/social-index.vue'
+      - 'resources/js/Pages/Users/Admin/Public/social-edit.vue'
       - 'resources/js/Pages/Users/Admin/Product/Product-index.vue'
       - 'resources/js/Pages/Users/Admin/Public/Blog-index.vue'
       - 'composer.json'
