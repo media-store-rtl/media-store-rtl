@@ -198,41 +198,49 @@ class ProductAdminController extends Controller
             ->whereHas('links', function ($query) {
                 $query->where('user_id', auth()->id())
                     ->whereNotNull('social_id')
-                    ->where('social_id', '!=', '')
-                    ->whereNotNull('social_token')
-                    ->where('social_token', '!=', '');
+                    ->where('social_id', '!=', '');
             })
             ->first();
 
         if (!$connection || !$connection->links) {
             return back()->withErrors([
-                'message' => 'اتصال تلگرام فعال و دارای توکن و شناسه مقصد پیدا نشد.',
+                'message' => 'اتصال تلگرام فعال یا شناسه مقصد پیدا نشد.',
             ]);
         }
 
-        $apiUrl = 'https://api.telegram.org/bot' . $connection->links->social_token . '/';
+        $bridgeUrl = rtrim((string) env('TELEGRAM_BRIDGE_URL'), '/');
+        $bridgeSecret = (string) env('TELEGRAM_BRIDGE_SECRET');
+
+        if ($bridgeUrl === '' || $bridgeSecret === '') {
+            return back()->withErrors([
+                'message' => 'تنظیمات اتصال تلگرام (TELEGRAM_BRIDGE_URL و TELEGRAM_BRIDGE_SECRET) کامل نیست.',
+            ]);
+        }
+
         $imagePath = $product->image?->url;
 
         try {
+            $http = Http::withToken($bridgeSecret)->timeout(45);
+
             if ($imagePath && Storage::disk('public')->exists($imagePath)) {
                 $filePath = Storage::disk('public')->path($imagePath);
-                $response = Http::timeout(30)
+                $response = $http
                     ->attach('photo', file_get_contents($filePath), basename($filePath))
-                    ->post($apiUrl . 'sendPhoto', [
+                    ->post($bridgeUrl, [
                         'chat_id' => $connection->links->social_id,
                         'caption' => $validated['message'],
                     ]);
             } else {
-                $response = Http::timeout(30)
+                $response = $http
                     ->asForm()
-                    ->post($apiUrl . 'sendMessage', [
+                    ->post($bridgeUrl, [
                         'chat_id' => $connection->links->social_id,
                         'text' => $validated['message'],
                     ]);
             }
         } catch (\Illuminate\Http\Client\ConnectionException $exception) {
             return back()->withErrors([
-                'message' => 'ارسال به تلگرام انجام نشد؛ اتصال سرور به تلگرام برقرار نیست. لطفاً اتصال اینترنت یا محدودیت دسترسی سرور را بررسی کنید.',
+                'message' => 'ارتباط با درگاه واسط تلگرام برقرار نشد. آدرس Worker و دسترسی سرور را بررسی کنید.',
             ]);
         }
 
