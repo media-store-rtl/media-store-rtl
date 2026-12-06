@@ -77,12 +77,16 @@ class SocialPublishController extends Controller
         }
 
         $image = $content->image;
+        if ($image && mb_strlen($caption) > 1024) {
+            return ['success' => false, 'message' => 'کپشن عکس تلگرام نباید بیشتر از ۱۰۲۴ نویسه باشد.'];
+        }
+
         $endpoint = "https://api.telegram.org/bot{$token}/";
         $response = $image
             ? Http::timeout(30)->asForm()->post($endpoint . 'sendPhoto', [
                 'chat_id' => $chatId,
                 'photo' => url('/storage/' . ltrim($image->url, '/')),
-                'caption' => mb_substr($caption, 0, 1024),
+                'caption' => $caption,
             ])
             : Http::timeout(30)->asForm()->post($endpoint . 'sendMessage', [
                 'chat_id' => $chatId,
@@ -101,7 +105,7 @@ class SocialPublishController extends Controller
         $settings = SocialSetting::find(1);
         $userId = $settings?->instagram_user_id ?: config('services.instagram.user_id');
         $token = $settings?->instagram_access_token ?: config('services.instagram.access_token');
-        $version = $settings?->instagram_graph_version ?: config('services.instagram.graph_version', 'v22.0');
+        $version = $settings?->instagram_graph_version ?: config('services.instagram.graph_version', 'v27.0');
         if (!$userId || !$token) {
             return ['success' => false, 'message' => 'اتصال رسمی اینستاگرام هنوز پیکربندی نشده است.'];
         }
@@ -111,10 +115,20 @@ class SocialPublishController extends Controller
             return ['success' => false, 'message' => 'برای انتشار در اینستاگرام، محتوا باید تصویر داشته باشد.'];
         }
 
+        if (mb_strlen($caption) > 2200) {
+            return ['success' => false, 'message' => 'کپشن اینستاگرام نباید بیشتر از ۲۲۰۰ نویسه باشد.'];
+        }
+
+        $imageUrl = url('/storage/' . ltrim($image->url, '/'));
+        $imageUrlParts = parse_url($imageUrl);
+        if (($imageUrlParts['scheme'] ?? null) !== 'https' || empty($imageUrlParts['host'])) {
+            return ['success' => false, 'message' => 'نشانی تصویر باید HTTPS باشد و بدون ورود به حساب از اینترنت قابل دسترس باشد.'];
+        }
+
         $baseUrl = "https://graph.facebook.com/{$version}/{$userId}";
         $container = Http::timeout(30)->asForm()->post($baseUrl . '/media', [
-            'image_url' => url('/storage/' . ltrim($image->url, '/')),
-            'caption' => mb_substr($caption, 0, 2200),
+            'image_url' => $imageUrl,
+            'caption' => $caption,
             'access_token' => $token,
         ]);
 
