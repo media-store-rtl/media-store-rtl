@@ -13,16 +13,16 @@ class SocialPublishController extends Controller
     public function product(Request $request, Product $product)
     {
         Gate::authorize('create', Product::class);
-        return $this->publish($request, $product->findOrFail($product->id), 'product');
+        return $this->publish($request, $product->load('image'));
     }
 
     public function blog(Request $request, Blog $blog)
     {
         Gate::authorize('create', Blog::class);
-        return $this->publish($request, $blog->findOrFail($blog->id), 'blog');
+        return $this->publish($request, $blog->load('image'));
     }
 
-    private function publish(Request $request, $content, string $type)
+    private function publish(Request $request, $content)
     {
         $data = $request->validate([
             'channels' => ['required', 'array', 'min:1'],
