@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class SocialSetting extends Model
 {
+    public $incrementing = false;
     protected $fillable = [
         'telegram_bot_token',
         'telegram_chat_id',
