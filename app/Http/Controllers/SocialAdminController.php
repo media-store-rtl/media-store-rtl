@@ -7,6 +7,7 @@ use App\Models\User;
 use Inertia\Inertia;
 use App\Models\Route;
 use App\Models\Social;
+use App\Models\SocialSetting;
 use App\Models\Company;
 use App\Models\Description;
 use Illuminate\Http\Request;
@@ -23,6 +24,7 @@ class SocialAdminController extends Controller
      */
     public function index(Request $request,User $user,Social $social,Company $company,Route $route)
     {
+        $this->authorizeSocialSettings();
         $oldCart = $request->session()->has('cart') ? $request->session()->get('cart'):null;
         $cart = new Cart($oldCart);
         $alert = $request->session()->has('alert') ? $request->session()->get('alert'):null;
@@ -42,7 +44,45 @@ class SocialAdminController extends Controller
         'price' => $cart->price,'discount'=> $cart->discount,'coupon' => $cart->coupon,'total' => $cart->total,
         'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'alert'=>$alert,'users' => $users,'socials'=> $socials,
             'notifications'=> $notifications,'companies' => $companies,'descriptions'=>$descriptions,'menus'=>$menus,
-            'path'=>$request->path(),'wallet'=>$wallet]);
+            'path'=>$request->path(),'wallet'=>$wallet,'socialSettings'=>[\n                'telegram_configured'=>(bool) optional(SocialSetting::find(1))->telegram_bot_token,\n                'telegram_chat_configured'=>(bool) optional(SocialSetting::find(1))->telegram_chat_id,\n                'instagram_configured'=>(bool) optional(SocialSetting::find(1))->instagram_access_token,\n                'instagram_user_configured'=>(bool) optional(SocialSetting::find(1))->instagram_user_id,\n                'instagram_graph_version'=>optional(SocialSetting::find(1))->instagram_graph_version ?: 'v22.0',\n            ]]);
+    }
+
+
+    /**
+     * Save social publishing credentials. Secrets are never returned to the browser.
+     */
+    public function saveSettings(Request $request)
+    {
+        $this->authorizeSocialSettings();
+
+        $data = $request->validate([
+            'telegram_bot_token' => ['nullable', 'string', 'max:500'],
+            'telegram_chat_id' => ['nullable', 'string', 'max:255'],
+            'instagram_user_id' => ['nullable', 'string', 'max:255'],
+            'instagram_access_token' => ['nullable', 'string', 'max:4000'],
+            'instagram_graph_version' => ['required', 'string', 'regex:/^v[0-9]+\\.[0-9]+$/', 'max:20'],
+        ]);
+
+        $settings = SocialSetting::find(1) ?? new SocialSetting(['id' => 1]);
+        foreach (['telegram_bot_token', 'telegram_chat_id', 'instagram_user_id', 'instagram_access_token'] as $key) {
+            if (array_key_exists($key, $data) && $data[$key] !== null && $data[$key] !== '') {
+                $settings->{$key} = $data[$key];
+            }
+        }
+        $settings->instagram_graph_version = $data['instagram_graph_version'];
+        $settings->save();
+
+        return redirect()->back()->with('alert', [
+            'title' => 'تنظیمات شبکه‌های اجتماعی',
+            'text' => 'تنظیمات اتصال با موفقیت ذخیره شد.',
+            'icon' => 'success',
+            'button' => 'ok',
+        ]);
+    }
+
+    private function authorizeSocialSettings(): void
+    {
+        abort_unless(auth()->check() && auth()->user()->roles()->where('roles.id', 3)->exists(), 403);
     }
 
     /**
