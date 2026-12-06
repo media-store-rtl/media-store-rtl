@@ -243,25 +243,19 @@ Route::get('/sitemap.xml', function (Product $product, Blog $blog, WebDesign $we
 
     $urls = collect($urls)->unique('loc')->values()->all();
 
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "
-";
-    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "
-";
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
     foreach ($urls as $item) {
-        $xml .= "  <url>
-";
-        $xml .= '    <loc>' . e($item['loc']) . "</loc>
-";
+        $xml .= "  <url>\n";
+        $xml .= '    <loc>' . e($item['loc']) . "</loc>\n";
         if (!empty($item['lastmod'])) {
             $lastmod = $item['lastmod'] instanceof \DateTimeInterface
                 ? $item['lastmod']
                 : \Illuminate\Support\Carbon::parse($item['lastmod']);
-            $xml .= '    <lastmod>' . $lastmod->toAtomString() . "</lastmod>
-";
+            $xml .= '    <lastmod>' . $lastmod->toAtomString() . "</lastmod>\n";
         }
-        $xml .= "  </url>
-";
+        $xml .= "  </url>\n";
     }
 
     $xml .= '</urlset>';
