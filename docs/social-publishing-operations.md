@@ -41,7 +41,7 @@ A shared-hosting-friendly queue worker can be invoked every minute and exit afte
 draining the queue:
 
 ```cron
-* * * * * cd /home/mediast1 && php artisan queue:work database --queue=social-publishing,default --stop-when-empty --tries=3 --timeout=120 >> /dev/null 2>&1
+* * * * * cd /home/mediast1 && php artisan queue:work database --queue=social-publishing,default --stop-when-empty --tries=3 --timeout=60 >> /dev/null 2>&1
 ```
 
 Ensure the PHP binary and application path match the cPanel account. The queue
