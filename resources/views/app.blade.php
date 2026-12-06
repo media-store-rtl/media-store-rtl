@@ -86,9 +86,8 @@
         @inertiaHead
     </head>
     <body>
-        <div id="initial-loader" role="status" aria-live="polite">
-            <span class="loader-spinner" aria-hidden="true"></span>
-            <span>در حال بارگذاری فروشگاه مدیا…</span>
+        <div id="initial-loader" aria-hidden="true">
+            <span class="loader-spinner"></span>
         </div>
         @inertia
     </body>
