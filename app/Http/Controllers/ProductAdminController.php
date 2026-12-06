@@ -211,6 +211,12 @@ class ProductAdminController extends Controller
         $bridgeUrl = rtrim((string) env('TELEGRAM_BRIDGE_URL'), '/');
         $bridgeSecret = (string) env('TELEGRAM_BRIDGE_SECRET');
 
+        \\Illuminate\\Support\\Facades\\Log::info('Telegram bridge configuration check', [
+            'url_present' => $bridgeUrl !== '',
+            'secret_present' => $bridgeSecret !== '',
+            'request_host' => $request->getHost(),
+        ]);
+
         if ($bridgeUrl === '' || $bridgeSecret === '') {
             return back()->withErrors([
                 'message' => 'تنظیمات اتصال تلگرام (TELEGRAM_BRIDGE_URL و TELEGRAM_BRIDGE_SECRET) کامل نیست.',
