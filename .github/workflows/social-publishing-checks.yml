@@ -1,0 +1,78 @@
+name: Social publishing checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/Models/SocialSetting.php'
+      - 'app/Http/Controllers/SocialAdminController.php'
+      - 'app/Http/Controllers/SocialPublishController.php'
+      - 'database/migrations/*social_settings*'
+      - 'tests/Unit/SocialSettingTest.php'
+      - 'resources/js/Pages/Users/Admin/Public/social-index.vue'
+      - 'resources/js/Pages/Users/Admin/Product/Product-index.vue'
+      - 'resources/js/Pages/Users/Admin/Public/Blog-index.vue'
+      - 'composer.json'
+      - 'composer.lock'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/social-publishing-checks.yml'
+  push:
+    branches:
+      - feature/admin-social-publishing
+    paths:
+      - 'app/Models/SocialSetting.php'
+      - 'app/Http/Controllers/SocialAdminController.php'
+      - 'app/Http/Controllers/SocialPublishController.php'
+      - 'database/migrations/*social_settings*'
+      - 'tests/Unit/SocialSettingTest.php'
+      - 'resources/js/Pages/Users/Admin/Public/social-index.vue'
+      - 'resources/js/Pages/Users/Admin/Product/Product-index.vue'
+      - 'resources/js/Pages/Users/Admin/Public/Blog-index.vue'
+      - 'composer.json'
+      - 'composer.lock'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/social-publishing-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Laravel social settings tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, bcmath, gd, intl, xml, curl, zip
+          tools: composer:v2
+          coverage: none
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          mkdir -p bootstrap/cache
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Generate application key
+        run: php artisan key:generate
+      - name: Run social settings tests
+        run: php artisan test tests/Unit/SocialSettingTest.php
+
+  frontend:
+    name: Vite production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Build frontend
+        run: npm run build
