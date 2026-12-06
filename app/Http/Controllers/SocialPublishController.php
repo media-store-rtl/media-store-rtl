@@ -122,8 +122,39 @@ class SocialPublishController extends Controller
             return ['success' => false, 'message' => $container->json('error.message', 'ساخت پست اینستاگرام ناموفق بود.')];
         }
 
+        // Meta processes the image asynchronously. Do not publish the container
+        // until its status is FINISHED.
+        $containerId = $container->json('id');
+        $containerReady = false;
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $statusResponse = Http::timeout(15)->get($baseUrl . '/' . $containerId, [
+                'fields' => 'status_code',
+                'access_token' => $token,
+            ]);
+
+            if (!$statusResponse->successful()) {
+                return ['success' => false, 'message' => 'بررسی وضعیت تصویر در اینستاگرام ناموفق بود.'];
+            }
+
+            $status = $statusResponse->json('status_code');
+            if ($status === 'FINISHED') {
+                $containerReady = true;
+                break;
+            }
+
+            if ($status === 'ERROR' || $status === 'EXPIRED') {
+                return ['success' => false, 'message' => 'پردازش تصویر توسط اینستاگرام ناموفق بود.'];
+            }
+
+            usleep(2000000);
+        }
+
+        if (!$containerReady) {
+            return ['success' => false, 'message' => 'پردازش تصویر اینستاگرام بیش از حد طول کشید؛ دوباره تلاش کنید.'];
+        }
+
         $published = Http::timeout(30)->asForm()->post($baseUrl . '/media_publish', [
-            'creation_id' => $container->json('id'),
+            'creation_id' => $containerId,
             'access_token' => $token,
         ]);
 
