@@ -374,4 +374,36 @@ const toggleMenu = (id) => {
             <Footer :companies="props.companies" />
         </main>
 </template>
-\n\n<style scoped>\n.social-settings-panel{background:#fff;border:1px solid #e8edf3;border-radius:16px;padding:24px;box-shadow:0 8px 28px rgba(31,45,61,.045)}\n.social-settings-heading{display:flex;align-items:center;gap:14px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid #edf0f4}\n.social-settings-heading__icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#eef4ff;color:#315fba}\n.social-settings-heading h5{font-size:17px;font-weight:700;color:#253247}\n.social-settings-heading p{font-size:12px;color:#7a8798}\n.social-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}\n.social-connection-card{border:1px solid #e9edf2;border-radius:13px;padding:19px;background:#fcfdff}\n.social-connection-card__top{display:flex;align-items:center;gap:12px;margin-bottom:20px}\n.social-connection-card__top h6{font-size:15px;font-weight:700;color:#253247}\n.social-brand{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}\n.social-brand .material-icons{font-size:21px}\n.social-brand--telegram{background:#e8f5ff;color:#168acb}\n.social-brand--instagram{background:#fff0f5;color:#c04479}\n.social-connection-status{display:inline-flex;align-items:center;gap:6px;font-size:11px}\n.social-connection-status>span{width:7px;height:7px;border-radius:50%;background:currentColor}\n.social-connection-status.is-configured{color:#16845b}\n.social-connection-status.is-missing{color:#b7791f}\n.social-connection-card .form-label{font-size:12px;font-weight:600;color:#455267;margin-bottom:7px}\n.social-connection-card .form-control{min-height:42px;border-color:#dfe5ec;border-radius:8px;font-size:13px}\n.social-connection-card .form-control:focus{border-color:#86a8e8;box-shadow:0 0 0 3px rgba(49,95,186,.09)}\n.social-connection-card .form-text{display:block;font-size:10px;line-height:1.8;margin-top:5px}\n.social-connection-card__actions{margin-top:19px;padding-top:15px;border-top:1px solid #edf0f4}\n.social-connection-card__actions .btn,.social-save-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;font-size:12px;padding:9px 13px}\n.social-connection-card__actions .material-icons,.social-save-button .material-icons{font-size:17px}\n.social-settings-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid #edf0f4}\n.social-security-note{display:flex;align-items:center;gap:8px;color:#718096;font-size:11px;line-height:1.8}\n.social-security-note .material-icons{font-size:18px;color:#29936c}\n.social-save-button{min-width:190px;padding:11px 16px}\n@media(max-width:767px){.social-settings-panel{padding:16px}.social-settings-grid{grid-template-columns:1fr}.social-settings-footer{align-items:stretch;flex-direction:column}.social-save-button{width:100%}}\n</style>\n
+
+
+<style scoped>
+.social-settings-panel{background:#fff;border:1px solid #e8edf3;border-radius:16px;padding:24px;box-shadow:0 8px 28px rgba(31,45,61,.045)}
+.social-settings-heading{display:flex;align-items:center;gap:14px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid #edf0f4}
+.social-settings-heading__icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#eef4ff;color:#315fba}
+.social-settings-heading h5{font-size:17px;font-weight:700;color:#253247}
+.social-settings-heading p{font-size:12px;color:#7a8798}
+.social-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.social-connection-card{border:1px solid #e9edf2;border-radius:13px;padding:19px;background:#fcfdff}
+.social-connection-card__top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.social-connection-card__top h6{font-size:15px;font-weight:700;color:#253247}
+.social-brand{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.social-brand .material-icons{font-size:21px}
+.social-brand--telegram{background:#e8f5ff;color:#168acb}
+.social-brand--instagram{background:#fff0f5;color:#c04479}
+.social-connection-status{display:inline-flex;align-items:center;gap:6px;font-size:11px}
+.social-connection-status>span{width:7px;height:7px;border-radius:50%;background:currentColor}
+.social-connection-status.is-configured{color:#16845b}
+.social-connection-status.is-missing{color:#b7791f}
+.social-connection-card .form-label{font-size:12px;font-weight:600;color:#455267;margin-bottom:7px}
+.social-connection-card .form-control{min-height:42px;border-color:#dfe5ec;border-radius:8px;font-size:13px}
+.social-connection-card .form-control:focus{border-color:#86a8e8;box-shadow:0 0 0 3px rgba(49,95,186,.09)}
+.social-connection-card .form-text{display:block;font-size:10px;line-height:1.8;margin-top:5px}
+.social-connection-card__actions{margin-top:19px;padding-top:15px;border-top:1px solid #edf0f4}
+.social-connection-card__actions .btn,.social-save-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;font-size:12px;padding:9px 13px}
+.social-connection-card__actions .material-icons,.social-save-button .material-icons{font-size:17px}
+.social-settings-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid #edf0f4}
+.social-security-note{display:flex;align-items:center;gap:8px;color:#718096;font-size:11px;line-height:1.8}
+.social-security-note .material-icons{font-size:18px;color:#29936c}
+.social-save-button{min-width:190px;padding:11px 16px}
+@media(max-width:767px){.social-settings-panel{padding:16px}.social-settings-grid{grid-template-columns:1fr}.social-settings-footer{align-items:stretch;flex-direction:column}.social-save-button{width:100%}}
+</style>
