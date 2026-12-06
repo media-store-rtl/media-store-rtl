@@ -19,6 +19,8 @@ const form =  useForm({
     title:props.socials.title,
     tag:props.socials.tag,
     status:props.socials.status,
+    social_id:props.socials.links?.social_id ?? '',
+    social_token:props.socials.links?.social_token ?? '',
 });
 
 const validate = (text)=>{
@@ -107,6 +109,14 @@ const submit = () =>{
                                     <div class="mt-4">
                                         <label class="form-label">تگ<span class="text-danger">*</span></label>
                                         <textarea v-model.lazy="form.tag" placeholder="اینجا تایپ کنید" class="form-control" rows="4"></textarea>
+                                    </div>
+                                    <div class="mt-4">
+                                        <label class="form-label">شناسه شبکه اجتماعی</label>
+                                        <input v-model="form.social_id" type="text" class="form-control" placeholder="شناسه شبکه اجتماعی" />
+                                    </div>
+                                    <div class="mt-4">
+                                        <label class="form-label">توکن شبکه اجتماعی</label>
+                                        <input v-model="form.social_token" type="password" class="form-control" placeholder="توکن شبکه اجتماعی" autocomplete="new-password" />
                                     </div>
                             </div>
                         </div>
