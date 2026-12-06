@@ -230,7 +230,7 @@ class ProductAdminController extends Controller
                         'text' => $validated['message'],
                     ]);
             }
-        } catch (\\Illuminate\\Http\\Client\\ConnectionException $exception) {
+        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
             return back()->withErrors([
                 'message' => 'ارسال به تلگرام انجام نشد؛ اتصال سرور به تلگرام برقرار نیست. لطفاً اتصال اینترنت یا محدودیت دسترسی سرور را بررسی کنید.',
             ]);
