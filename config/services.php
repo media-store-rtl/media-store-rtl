@@ -43,7 +43,7 @@ return [
     'instagram' => [
         'user_id' => env('INSTAGRAM_USER_ID'),
         'access_token' => env('INSTAGRAM_ACCESS_TOKEN'),
-        'graph_version' => env('INSTAGRAM_GRAPH_VERSION', 'v22.0'),
+        'graph_version' => env('INSTAGRAM_GRAPH_VERSION', 'v27.0'),
     ],
 
     'accounting' => [
