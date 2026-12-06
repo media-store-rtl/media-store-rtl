@@ -88,12 +88,27 @@ class SocialAdminController extends Controller
                 'status'=>'required'
             ]);
 
-            $socials = $social->find($request->id)->update([
+            $request->validate([
+                'social_id' => 'nullable|string',
+                'social_token' => 'nullable|string',
+            ]);
+
+            $socialRecord = $social->findOrFail($request->id);
+            $socials = $socialRecord->update([
                 'user_id'=> auth()->user()->id,
                 'title'=>$request->title,
                 'tag'=>$request->tag,
                 'status'=>$request->status,
             ]);
+
+            if($socials)
+            {
+                $socialRecord->links()->updateOrCreate([], [
+                    'user_id' => auth()->user()->id,
+                    'social_id' => $request->social_id,
+                    'social_token' => $request->social_token,
+                ]);
+            }
 
             if($socials)
             {
@@ -267,7 +282,7 @@ class SocialAdminController extends Controller
         $users = $user->with(['image' => fn ($q) => $q->where('status', 4)])->with('file')->with('profile')->with('roles')->find(auth()->user()->id);
         $notifications = $users->unreadnotifications;
         $alert = $request->session()->has('alert') ? $request->session()->get('alert'):null;
-        $socials = $social->with('menu')->find($id);
+        $socials = $social->with(['menu', 'links'])->find($id);
         $companies = $user->with('image')->first();
         $descriptions = $route->where('name','route(socialAdmin.edit)')->first() && $route->where('name','route(socialAdmin.edit)')->first()->descriptions?
             $route->where('name','route(socialAdmin.edit)')->first()->descriptions->first():null;
