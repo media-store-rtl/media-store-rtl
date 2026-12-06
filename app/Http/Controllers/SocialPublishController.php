@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use App\Models\Product;
-use App\Models\SocialSetting;
+use App\Models\Social;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
@@ -67,11 +67,32 @@ class SocialPublishController extends Controller
         return redirect()->back();
     }
 
+    private function socialLinkForChannel(string $channel)
+    {
+        $names = $channel === 'telegram'
+            ? ['تلگرام', 'Telegram']
+            : ['اینستاگرام', 'Instagram'];
+
+        $social = Social::query()
+            ->where('user_id', auth()->id())
+            ->whereHas('menu', function ($query) use ($names) {
+                $query->where(function ($nested) use ($names) {
+                    foreach ($names as $name) {
+                        $nested->orWhere('name', 'like', '%' . $name . '%');
+                    }
+                });
+            })
+            ->with('links')
+            ->first();
+
+        return $social?->links;
+    }
+
     private function publishTelegram($content, string $caption): array
     {
-        $settings = SocialSetting::find(1);
-        $token = $settings?->telegram_bot_token ?: config('services.telegram.bot_token');
-        $chatId = $settings?->telegram_chat_id ?: config('services.telegram.chat_id');
+        $link = $this->socialLinkForChannel('telegram');
+        $token = $link?->social_token ?: config('services.telegram.bot_token');
+        $chatId = $link?->social_id ?: config('services.telegram.chat_id');
         if (!$token || !$chatId) {
             return ['success' => false, 'message' => 'توکن ربات یا شناسه کانال تلگرام تنظیم نشده است.'];
         }
@@ -102,10 +123,10 @@ class SocialPublishController extends Controller
 
     private function publishInstagram($content, string $caption): array
     {
-        $settings = SocialSetting::find(1);
-        $userId = $settings?->instagram_user_id ?: config('services.instagram.user_id');
-        $token = $settings?->instagram_access_token ?: config('services.instagram.access_token');
-        $version = $settings?->instagram_graph_version ?: config('services.instagram.graph_version', 'v27.0');
+        $link = $this->socialLinkForChannel('instagram');
+        $userId = $link?->social_id ?: config('services.instagram.user_id');
+        $token = $link?->social_token ?: config('services.instagram.access_token');
+        $version = config('services.instagram.graph_version', 'v27.0');
         if (!$userId || !$token) {
             return ['success' => false, 'message' => 'اتصال رسمی اینستاگرام هنوز پیکربندی نشده است.'];
         }
