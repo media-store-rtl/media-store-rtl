@@ -37,7 +37,17 @@ const form =  useForm({
 
 });
 
-const settingsForm = useForm({\n    telegram_bot_token: '',\n    telegram_chat_id: '',\n    instagram_user_id: '',\n    instagram_access_token: '',\n    instagram_graph_version: props.socialSettings?.instagram_graph_version || 'v22.0',\n});\n\nconst saveSocialSettings = () => settingsForm.put(route('socialAdmin.settings'), { preserveScroll: true });\n\nconst validate = (text)=>{
+const settingsForm = useForm({
+    telegram_bot_token: '',
+    telegram_chat_id: '',
+    instagram_user_id: '',
+    instagram_access_token: '',
+    instagram_graph_version: props.socialSettings?.instagram_graph_version || 'v22.0',
+});
+
+const saveSocialSettings = () => settingsForm.put(route('socialAdmin.settings'), { preserveScroll: true });
+
+const validate = (text)=>{
     swal.mixin({
     toast: true,
     position: 'top-end',
@@ -174,7 +184,8 @@ const toggleMenu = (id) => {
                         <div class="row gx-5">
                             <Aside class="col-lg-3 border-end" />
                             <div class="col-lg-9">
-                                    <section class="content-body p-xl-4">\n                            <section class="card mb-4 p-4">
+                                    <section class="content-body p-xl-4">
+                            <section class="card mb-4 p-4">
                                 <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
                                     <div>
                                         <h5 class="mb-1">تنظیمات اتصال شبکه‌های اجتماعی</h5>
