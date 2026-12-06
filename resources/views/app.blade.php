@@ -32,18 +32,14 @@
         @endif
 
         <style>
-            /* Show useful feedback while the client-side Inertia app boots. */
+            /* Keep the initial loading overlay focused on its spinner only. */
             #initial-loader {
                 position: fixed;
                 inset: 0;
                 z-index: 99999;
                 display: grid;
                 place-content: center;
-                gap: 12px;
                 background: #fff;
-                color: #374151;
-                text-align: center;
-                font: 14px/1.6 system-ui, sans-serif;
                 transition: opacity .2s ease;
             }
             #initial-loader .loader-spinner {
