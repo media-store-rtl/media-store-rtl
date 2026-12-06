@@ -68,6 +68,7 @@ use App\Http\Controllers\NetworkAdminController;
 use App\Http\Controllers\PaymentAdminController;
 use App\Http\Controllers\PaymentModirController;
 use App\Http\Controllers\ProductAdminController;
+use App\Http\Controllers\SocialPublishController;
 use App\Http\Controllers\ProfileAdminController;
 use App\Http\Controllers\ShopCheckoutController;
 use App\Http\Controllers\SupportAdminController;
@@ -242,19 +243,25 @@ Route::get('/sitemap.xml', function (Product $product, Blog $blog, WebDesign $we
 
     $urls = collect($urls)->unique('loc')->values()->all();
 
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "
+";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "
+";
 
     foreach ($urls as $item) {
-        $xml .= "  <url>\n";
-        $xml .= '    <loc>' . e($item['loc']) . "</loc>\n";
+        $xml .= "  <url>
+";
+        $xml .= '    <loc>' . e($item['loc']) . "</loc>
+";
         if (!empty($item['lastmod'])) {
             $lastmod = $item['lastmod'] instanceof \DateTimeInterface
                 ? $item['lastmod']
                 : \Illuminate\Support\Carbon::parse($item['lastmod']);
-            $xml .= '    <lastmod>' . $lastmod->toAtomString() . "</lastmod>\n";
+            $xml .= '    <lastmod>' . $lastmod->toAtomString() . "</lastmod>
+";
         }
-        $xml .= "  </url>\n";
+        $xml .= "  </url>
+";
     }
 
     $xml .= '</urlset>';
@@ -347,7 +354,9 @@ Route::prefix('users')->group(function()
         Route::resource('/profileAdmin', ProfileAdminController::class);
         Route::resource('/commentAdmin',CommentAdminController::class);
         Route::resource('/discountAdmin', DiscountAdminController::class);
-        Route::resource('/productAdmin',ProductAdminController::class);\n        Route::post('/productAdmin/{product}/social-publish', [SocialPublishController::class, 'product'])->name('productAdmin.social-publish');\n        Route::post('/blogAdmin/{blog}/social-publish', [SocialPublishController::class, 'blog'])->name('blogAdmin.social-publish');
+        Route::resource('/productAdmin',ProductAdminController::class);
+        Route::post('/productAdmin/{product}/social-publish', [SocialPublishController::class, 'product'])->name('productAdmin.social-publish');
+        Route::post('/blogAdmin/{blog}/social-publish', [SocialPublishController::class, 'blog'])->name('blogAdmin.social-publish');
         Route::resource('/accountingSubscriptionAdmin', AccountingSubscriptionPlanAdminController::class);
         Route::resource('/tarahiAdmin', TarahiAdminController::class);
         Route::resource('/newsletterAdmin', NewsletterAdminController::class);
