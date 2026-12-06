@@ -1,15 +1,36 @@
 <?php
 
-namespace Tests\Unit;
+namespace Tests\\Unit;
 
-use App\Models\SocialSetting;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Tests\TestCase;
+use App\\Models\\SocialSetting;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\Schema;
+use Tests\\TestCase;
 
 class SocialSettingTest extends TestCase
 {
-    use RefreshDatabase;
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Schema::create('social_settings', function (Blueprint $table): void {
+            $table->unsignedBigInteger('id')->primary();
+            $table->text('telegram_bot_token')->nullable();
+            $table->string('telegram_chat_id')->nullable();
+            $table->string('instagram_user_id')->nullable();
+            $table->text('instagram_access_token')->nullable();
+            $table->string('instagram_graph_version', 20)->default('v22.0');
+            $table->timestamps();
+        });
+    }
+
+    protected function tearDown(): void
+    {
+        Schema::dropIfExists('social_settings');
+
+        parent::tearDown();
+    }
 
     public function test_credentials_are_encrypted_in_database_and_decrypted_by_the_model(): void
     {
