@@ -356,6 +356,7 @@ Route::prefix('users')->group(function()
         Route::resource('/newsletterAdmin', NewsletterAdminController::class);
         Route::resource('/linkAdmin', LinkAdminController::class);
         Route::resource('/networkAdmin', NetworkAdminController::class);
+        Route::put('/socialAdmin/settings', [SocialAdminController::class, 'saveSettings'])->name('socialAdmin.settings');
         Route::resource('/socialAdmin', SocialAdminController::class);
         Route::resource('/identityAdmin', IdentityAdminController::class);
         Route::resource('/sikllAdmin', SikllAdminController::class);
