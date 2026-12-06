@@ -14,7 +14,7 @@ const errors = computed(() => usePage().props.errors);
 const props = defineProps({
     auth:Object,canResetPassword: Boolean,status: String,users:Object,ostans:Object,wallet:Number,
     shahrs:Object,notifications:Object,companies:Object,descriptions:Object,socials:Object,menus:Object,
-    path:String,alert:Object,cart:Object
+    path:String,alert:Object,cart:Object,socialSettings:Object
 });
 
 var now =  new Date();
@@ -37,7 +37,7 @@ const form =  useForm({
 
 });
 
-const validate = (text)=>{
+const settingsForm = useForm({\n    telegram_bot_token: '',\n    telegram_chat_id: '',\n    instagram_user_id: '',\n    instagram_access_token: '',\n    instagram_graph_version: props.socialSettings?.instagram_graph_version || 'v22.0',\n});\n\nconst saveSocialSettings = () => settingsForm.put(route('socialAdmin.settings'), { preserveScroll: true });\n\nconst validate = (text)=>{
     swal.mixin({
     toast: true,
     position: 'top-end',
@@ -174,7 +174,47 @@ const toggleMenu = (id) => {
                         <div class="row gx-5">
                             <Aside class="col-lg-3 border-end" />
                             <div class="col-lg-9">
-                                    <section class="content-body p-xl-4">
+                                    <section class="content-body p-xl-4">\n                            <section class="card mb-4 p-4">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+                                    <div>
+                                        <h5 class="mb-1">تنظیمات اتصال شبکه‌های اجتماعی</h5>
+                                        <small class="text-muted">اطلاعات محرمانه رمزنگاری می‌شوند و مقدار ذخیره‌شده نمایش داده نمی‌شود.</small>
+                                    </div>
+                                </div>
+                                <form @submit.prevent="saveSocialSettings">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">توکن ربات تلگرام</label>
+                                            <input v-model="settingsForm.telegram_bot_token" type="password" class="form-control" autocomplete="new-password" placeholder="برای حفظ توکن فعلی خالی بگذارید">
+                                            <small class="text-muted">{{ props.socialSettings?.telegram_configured ? 'توکن ثبت شده است.' : 'توکنی ثبت نشده است.' }}</small>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">شناسه کانال یا چت تلگرام</label>
+                                            <input v-model="settingsForm.telegram_chat_id" type="text" class="form-control" placeholder="مثلاً @channel یا شناسه عددی">
+                                            <small class="text-muted">{{ props.socialSettings?.telegram_chat_configured ? 'شناسه ثبت شده است.' : 'شناسه ثبت نشده است.' }}</small>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Instagram User ID</label>
+                                            <input v-model="settingsForm.instagram_user_id" type="text" class="form-control">
+                                            <small class="text-muted">{{ props.socialSettings?.instagram_user_configured ? 'شناسه ثبت شده است.' : 'شناسه ثبت نشده است.' }}</small>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Instagram Access Token</label>
+                                            <input v-model="settingsForm.instagram_access_token" type="password" class="form-control" autocomplete="new-password" placeholder="برای حفظ توکن فعلی خالی بگذارید">
+                                            <small class="text-muted">{{ props.socialSettings?.instagram_configured ? 'توکن ثبت شده است.' : 'توکنی ثبت نشده است.' }}</small>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">نسخه Graph API</label>
+                                            <input v-model="settingsForm.instagram_graph_version" type="text" class="form-control" placeholder="v22.0">
+                                            <div v-if="settingsForm.errors.instagram_graph_version" class="text-danger small">{{ settingsForm.errors.instagram_graph_version }}</div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" :disabled="settingsForm.processing">
+                                        {{ settingsForm.processing ? 'در حال ذخیره...' : 'ذخیره تنظیمات اتصال' }}
+                                    </button>
+                                </form>
+                            </section>
+
                                             <div class="table-responsive" v-if="props.socials.total > 0">
                                                 <div v-if="props.socials.total > 0" class="table table-hover">
                                                     <thead>
