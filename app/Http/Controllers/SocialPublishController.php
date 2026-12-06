@@ -1,0 +1,128 @@
+<?php
+
+namespace App\\Http\\Controllers;
+
+use App\\Models\\Blog;
+use App\\Models\\Product;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Gate;
+use Illuminate\\Support\\Facades\\Http;
+
+class SocialPublishController extends Controller
+{
+    public function product(Request $request, Product $product)
+    {
+        Gate::authorize('create', Product::class);
+        return $this->publish($request, $product->findOrFail($product->id), 'product');
+    }
+
+    public function blog(Request $request, Blog $blog)
+    {
+        Gate::authorize('create', Blog::class);
+        return $this->publish($request, $blog->findOrFail($blog->id), 'blog');
+    }
+
+    private function publish(Request $request, $content, string $type)
+    {
+        $data = $request->validate([
+            'channels' => ['required', 'array', 'min:1'],
+            'channels.*' => ['required', 'in:telegram,instagram'],
+            'caption' => ['required', 'string', 'max:4096'],
+        ]);
+
+        $results = [];
+        foreach (array_unique($data['channels']) as $channel) {
+            try {
+                $results[$channel] = $channel === 'telegram'
+                    ? $this->publishTelegram($content, $data['caption'])
+                    : $this->publishInstagram($content, $data['caption']);
+            } catch (\\Throwable $exception) {
+                report($exception);
+                $results[$channel] = ['success' => false, 'message' => 'خطای ارتباط با سرویس انتشار'];
+            }
+        }
+
+        $successCount = collect($results)->where('success', true)->count();
+        $total = count($results);
+        $message = $successCount === $total
+            ? 'محتوا با موفقیت در شبکه‌های انتخاب‌شده منتشر شد.'
+            : ($successCount > 0
+                ? 'انتشار در بعضی شبکه‌ها موفق بود؛ نتیجه هر شبکه را بررسی کنید.'
+                : 'انتشار انجام نشد. تنظیمات اتصال شبکه‌ها را بررسی کنید.');
+
+        $request->session()->flash('alert', [
+            'title' => 'انتشار در شبکه‌های اجتماعی',
+            'text' => $message,
+            'icon' => $successCount === $total ? 'success' : 'error',
+            'button' => 'ok',
+        ]);
+        $request->session()->flash('social_publish_results', $results);
+
+        return redirect()->back();
+    }
+
+    private function publishTelegram($content, string $caption): array
+    {
+        $token = config('services.telegram.bot_token');
+        $chatId = config('services.telegram.chat_id');
+        if (!$token || !$chatId) {
+            return ['success' => false, 'message' => 'توکن ربات یا شناسه کانال تلگرام تنظیم نشده است.'];
+        }
+
+        $image = $content->image;
+        $endpoint = "https://api.telegram.org/bot{$token}/";
+        $response = $image
+            ? Http::timeout(30)->asForm()->post($endpoint . 'sendPhoto', [
+                'chat_id' => $chatId,
+                'photo' => url('/storage/' . ltrim($image->url, '/')),
+                'caption' => mb_substr($caption, 0, 1024),
+            ])
+            : Http::timeout(30)->asForm()->post($endpoint . 'sendMessage', [
+                'chat_id' => $chatId,
+                'text' => $caption,
+            ]);
+
+        if (!$response->successful() || !$response->json('ok')) {
+            return ['success' => false, 'message' => $response->json('description', 'خطای تلگرام')];
+        }
+
+        return ['success' => true, 'message' => 'در تلگرام منتشر شد.'];
+    }
+
+    private function publishInstagram($content, string $caption): array
+    {
+        $userId = config('services.instagram.user_id');
+        $token = config('services.instagram.access_token');
+        $version = config('services.instagram.graph_version', 'v22.0');
+        if (!$userId || !$token) {
+            return ['success' => false, 'message' => 'اتصال رسمی اینستاگرام هنوز پیکربندی نشده است.'];
+        }
+
+        $image = $content->image;
+        if (!$image) {
+            return ['success' => false, 'message' => 'برای انتشار در اینستاگرام، محتوا باید تصویر داشته باشد.'];
+        }
+
+        $baseUrl = "https://graph.facebook.com/{$version}/{$userId}";
+        $container = Http::timeout(30)->asForm()->post($baseUrl . '/media', [
+            'image_url' => url('/storage/' . ltrim($image->url, '/')),
+            'caption' => mb_substr($caption, 0, 2200),
+            'access_token' => $token,
+        ]);
+
+        if (!$container->successful() || !$container->json('id')) {
+            return ['success' => false, 'message' => $container->json('error.message', 'ساخت پست اینستاگرام ناموفق بود.')];
+        }
+
+        $published = Http::timeout(30)->asForm()->post($baseUrl . '/media_publish', [
+            'creation_id' => $container->json('id'),
+            'access_token' => $token,
+        ]);
+
+        if (!$published->successful() || !$published->json('id')) {
+            return ['success' => false, 'message' => $published->json('error.message', 'انتشار پست اینستاگرام ناموفق بود.')];
+        }
+
+        return ['success' => true, 'message' => 'در اینستاگرام منتشر شد.'];
+    }
+}
