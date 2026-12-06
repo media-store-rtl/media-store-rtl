@@ -42,7 +42,7 @@ const settingsForm = useForm({
     telegram_chat_id: '',
     instagram_user_id: '',
     instagram_access_token: '',
-    instagram_graph_version: props.socialSettings?.instagram_graph_version || 'v22.0',
+    instagram_graph_version: props.socialSettings?.instagram_graph_version || 'v27.0',
 });
 
 const saveSocialSettings = () => settingsForm.put(route('socialAdmin.settings'), { preserveScroll: true });
@@ -218,7 +218,7 @@ const toggleMenu = (id) => {
                                         </div>
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">نسخه Graph API</label>
-                                            <input v-model="settingsForm.instagram_graph_version" type="text" class="form-control" placeholder="v22.0">
+                                            <input v-model="settingsForm.instagram_graph_version" type="text" class="form-control" placeholder="v27.0">
                                             <div v-if="settingsForm.errors.instagram_graph_version" class="text-danger small">{{ settingsForm.errors.instagram_graph_version }}</div>
                                         </div>
                                     </div>
