@@ -11,6 +11,7 @@ use App\Models\SocialSetting;
 use App\Models\Company;
 use App\Models\Description;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use App\Http\Utilities\Wallet;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\Console\Descriptor\Descriptor;
@@ -86,6 +87,76 @@ class SocialAdminController extends Controller
             'icon' => 'success',
             'button' => 'ok',
         ]);
+    }
+
+
+    /**
+     * Verify stored social credentials without publishing any content.
+     */
+    public function testConnection(Request $request, string $channel)
+    {
+        $this->authorizeSocialSettings();
+        abort_unless(in_array($channel, ['telegram', 'instagram'], true), 404);
+
+        $settings = SocialSetting::find(1);
+
+        try {
+            if ($channel === 'telegram') {
+                $token = $settings?->telegram_bot_token ?: config('services.telegram.bot_token');
+                $chatId = $settings?->telegram_chat_id ?: config('services.telegram.chat_id');
+                if (!$token || !$chatId) {
+                    throw new \\RuntimeException('توکن ربات و شناسه کانال را ابتدا تنظیم کنید.');
+                }
+
+                $bot = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getMe");
+                if (!$bot->successful() || !$bot->json('ok')) {
+                    throw new \\RuntimeException('توکن ربات تلگرام معتبر نیست یا دسترسی برقرار نشد.');
+                }
+
+                $chat = Http::timeout(15)->get("https://api.telegram.org/bot{$token}/getChat", ['chat_id' => $chatId]);
+                if (!$chat->successful() || !$chat->json('ok')) {
+                    throw new \\RuntimeException('توکن معتبر است، اما ربات به کانال یا چت انتخاب‌شده دسترسی ندارد.');
+                }
+
+                $botName = $bot->json('result.username');
+                $chatName = $chat->json('result.title') ?: $chat->json('result.username') ?: $chatId;
+                $message = "اتصال تلگرام موفق است. ربات: @{$botName}؛ مقصد: {$chatName}";
+            } else {
+                $userId = $settings?->instagram_user_id ?: config('services.instagram.user_id');
+                $token = $settings?->instagram_access_token ?: config('services.instagram.access_token');
+                $version = $settings?->instagram_graph_version ?: config('services.instagram.graph_version', 'v22.0');
+                if (!$userId || !$token) {
+                    throw new \\RuntimeException('Instagram User ID و Access Token را ابتدا تنظیم کنید.');
+                }
+
+                $response = Http::timeout(15)->get("https://graph.facebook.com/{$version}/{$userId}", [
+                    'fields' => 'id,username',
+                    'access_token' => $token,
+                ]);
+                if (!$response->successful() || !$response->json('id')) {
+                    throw new \\RuntimeException('اعتبار توکن یا شناسه حساب اینستاگرام تأیید نشد.');
+                }
+
+                $message = 'اتصال اینستاگرام موفق است. حساب: @' . ($response->json('username') ?: $userId);
+            }
+
+            return back()->with('alert', [
+                'title' => 'آزمایش اتصال موفق',
+                'text' => $message,
+                'icon' => 'success',
+                'button' => 'ok',
+            ]);
+        } catch (\\Throwable $exception) {
+            report($exception);
+            return back()->with('alert', [
+                'title' => 'آزمایش اتصال ناموفق',
+                'text' => $exception instanceof \\RuntimeException
+                    ? $exception->getMessage()
+                    : 'ارتباط با سرویس برقرار نشد. تنظیمات و دسترسی سرور را بررسی کنید.',
+                'icon' => 'error',
+                'button' => 'ok',
+            ]);
+        }
     }
 
     private function authorizeSocialSettings(): void
