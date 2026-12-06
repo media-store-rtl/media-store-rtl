@@ -46,6 +46,8 @@ const settingsForm = useForm({
 });
 
 const saveSocialSettings = () => settingsForm.put(route('socialAdmin.settings'), { preserveScroll: true });
+const testTelegramConnection = () => useForm({}).post(route('socialAdmin.test-connection', 'telegram'), { preserveScroll: true });
+const testInstagramConnection = () => useForm({}).post(route('socialAdmin.test-connection', 'instagram'), { preserveScroll: true });
 
 const validate = (text)=>{
     swal.mixin({
@@ -223,6 +225,10 @@ const toggleMenu = (id) => {
                                     <button type="submit" class="btn btn-primary" :disabled="settingsForm.processing">
                                         {{ settingsForm.processing ? 'در حال ذخیره...' : 'ذخیره تنظیمات اتصال' }}
                                     </button>
+                                    <div class="d-flex flex-wrap gap-2 mt-3">
+                                        <button type="button" class="btn btn-outline-primary" @click="testTelegramConnection">آزمایش اتصال تلگرام</button>
+                                        <button type="button" class="btn btn-outline-primary" @click="testInstagramConnection">آزمایش اتصال اینستاگرام</button>
+                                    </div>
                                 </form>
                             </section>
 
