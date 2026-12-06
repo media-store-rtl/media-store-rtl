@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\Route;
 use App\Models\Company;
 use App\Models\Product;
+use App\Models\Social;
 use App\Jobs\ProductJob;
 use App\Models\Menuable;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ use App\Http\Utilities\Wallet;
 use App\Http\Utilities\FileCreate;
 use App\Http\Utilities\ImageCreate;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use App\Http\Utilities\ProductCreate;
 use Illuminate\Support\Facades\Storage;
 use App\Notifications\ProductNotification;
@@ -39,6 +41,21 @@ class ProductAdminController extends Controller
         $alert = $request->session()->has('alert') ? $request->session()->get('alert'):null;
         $users = $user->with(['image' => fn ($q) => $q->where('status', 4)])->with('file')->with('profile')->with('roles')->find(auth()->user()->id);
         $notifications = $users->unreadnotifications;
+        $telegramAvailable = Social::query()
+            ->where('user_id', auth()->id())
+            ->where('status', 4)
+            ->whereHas('menu', function ($query) {
+                $query->where('name', 'like', '%telegram%')
+                    ->orWhere('name', 'like', '%تلگرام%');
+            })
+            ->whereHas('links', function ($query) {
+                $query->where('user_id', auth()->id())
+                    ->whereNotNull('social_id')
+                    ->where('social_id', '!=', '')
+                    ->whereNotNull('social_token')
+                    ->where('social_token', '!=', '');
+            })
+            ->exists();
         $orders = $order->where('user_id',auth()->user()->id)->paginate(9);
         $products = $product->with('group')->with('type')->with('user')->where('id','>',0)->with('image')->orderBy('created_at','desc')->paginate(9);
         $id=$request->query();
@@ -69,7 +86,7 @@ class ProductAdminController extends Controller
             'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'orders'=> $orders,'alert' => $alert,
                 'users' => $users,'products'=> $products,'companies' => $companies,'descriptions'=>$descriptions,
                 'menus' => $menus,'subjects'=> $subject,'times'=> $time,'statuses'=> $status,'wallet'=>$wallet,
-                'notifications'=> $notifications,'path'=>$request->path()]);
+                'notifications'=> $notifications,'telegramAvailable' => $telegramAvailable,'path'=>$request->path()]);
         }
         elseif($status !== 'All' && $time == 'All' &&  $subject == 'All')
         {
@@ -80,7 +97,7 @@ class ProductAdminController extends Controller
             'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'orders'=> $orders,'alert' => $alert,
                 'users' => $users,'products'=> $products,'companies' => $companies,'descriptions'=>$descriptions,
                 'menus' => $menus,'subjects'=> $subject,'times'=> $time,'statuses'=> $status,'wallet'=>$wallet,
-                'notifications'=> $notifications,'path'=>$request->path()]);
+                'notifications'=> $notifications,'telegramAvailable' => $telegramAvailable,'path'=>$request->path()]);
 
         }
         elseif($subject !== 'All' && $time == 'All' && $status == 'All')
@@ -93,7 +110,7 @@ class ProductAdminController extends Controller
             'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'orders'=> $orders,'alert' => $alert,
                 'users' => $users,'products'=> $products,'companies' => $companies,'descriptions'=>$descriptions,
                 'menus' => $menus,'subjects'=> $subject,'times'=> $time,'statuses'=> $status,'wallet'=>$wallet,
-                'notifications'=> $notifications,'path'=>$request->path()]);
+                'notifications'=> $notifications,'telegramAvailable' => $telegramAvailable,'path'=>$request->path()]);
 
         }
         else
@@ -108,7 +125,7 @@ class ProductAdminController extends Controller
             'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'orders'=> $orders,'alert' => $alert,
                 'users' => $users,'products'=> $products,'companies' => $companies,'descriptions'=>$descriptions,
                 'menus' => $menus,'subjects'=> $subject,'times'=> $time,'statuses'=> $status,'wallet'=>$wallet,
-                'notifications'=> $notifications,'path'=>$request->path()]);
+                'notifications'=> $notifications,'telegramAvailable' => $telegramAvailable,'path'=>$request->path()]);
             }
             else if($subject !== 'All' && $status !== 'All')
             {
@@ -119,7 +136,7 @@ class ProductAdminController extends Controller
             'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'orders'=> $orders,'alert' => $alert,
                 'users' => $users,'products'=> $products,'companies' => $companies,'descriptions'=>$descriptions,
                 'menus' => $menus,'subjects'=> $subject,'times'=> $time,'statuses'=> $status,'wallet'=>$wallet,
-                'notifications'=> $notifications,'path'=>$request->path()]);
+                'notifications'=> $notifications,'telegramAvailable' => $telegramAvailable,'path'=>$request->path()]);
             }
             else if($subject !== 'All' && $time !== 'All')
             {
@@ -131,7 +148,7 @@ class ProductAdminController extends Controller
             'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'orders'=> $orders,'alert' => $alert,
                 'users' => $users,'products'=> $products,'companies' => $companies,'descriptions'=>$descriptions,
                 'menus' => $menus,'subjects'=> $subject,'times'=> $time,'statuses'=> $status,'wallet'=>$wallet,
-                'notifications'=> $notifications,'path'=>$request->path()]);
+                'notifications'=> $notifications,'telegramAvailable' => $telegramAvailable,'path'=>$request->path()]);
             }
             else if($status !== 'All' && $time !== 'All')
             {
@@ -143,7 +160,7 @@ class ProductAdminController extends Controller
             'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'orders'=> $orders,'alert' => $alert,
                 'users' => $users,'products'=> $products,'companies' => $companies,'descriptions'=>$descriptions,
                 'menus' => $menus,'subjects'=> $subject,'times'=> $time,'statuses'=> $status,'wallet'=>$wallet,
-                'notifications'=> $notifications,'path'=>$request->path()]);
+                'notifications'=> $notifications,'telegramAvailable' => $telegramAvailable,'path'=>$request->path()]);
             }
             else
             {
@@ -151,11 +168,75 @@ class ProductAdminController extends Controller
             'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'orders'=> $orders,'alert' => $alert,
                 'users' => $users,'products'=> $products,'companies' => $companies,'descriptions'=>$descriptions,
                 'menus' => $menus,'subjects'=> $subject,'times'=> $time,'statuses'=> $status,'wallet'=>$wallet,
-                'notifications'=> $notifications,'path'=>$request->path()]);
+                'notifications'=> $notifications,'telegramAvailable' => $telegramAvailable,'path'=>$request->path()]);
             }
 
 
         }
+    }
+
+    /**
+     * Send a product to the configured Telegram destination.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function shareTelegram(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'message' => 'required|string|max:1024',
+        ]);
+
+        $product = Product::with('image')->findOrFail($id);
+
+        $connection = Social::with(['menu', 'links'])
+            ->where('user_id', auth()->id())
+            ->where('status', 4)
+            ->whereHas('menu', function ($query) {
+                $query->where('name', 'like', '%telegram%')
+                    ->orWhere('name', 'like', '%تلگرام%');
+            })
+            ->whereHas('links', function ($query) {
+                $query->where('user_id', auth()->id())
+                    ->whereNotNull('social_id')
+                    ->where('social_id', '!=', '')
+                    ->whereNotNull('social_token')
+                    ->where('social_token', '!=', '');
+            })
+            ->first();
+
+        if (!$connection || !$connection->links) {
+            return back()->withErrors([
+                'message' => 'اتصال تلگرام فعال و دارای توکن و شناسه مقصد پیدا نشد.',
+            ]);
+        }
+
+        $apiUrl = 'https://api.telegram.org/bot' . $connection->links->social_token . '/';
+        $imagePath = $product->image?->url;
+
+        if ($imagePath && Storage::disk('public')->exists($imagePath)) {
+            $filePath = Storage::disk('public')->path($imagePath);
+            $response = Http::timeout(30)
+                ->attach('photo', file_get_contents($filePath), basename($filePath))
+                ->post($apiUrl . 'sendPhoto', [
+                    'chat_id' => $connection->links->social_id,
+                    'caption' => $validated['message'],
+                ]);
+        } else {
+            $response = Http::timeout(30)
+                ->asForm()
+                ->post($apiUrl . 'sendMessage', [
+                    'chat_id' => $connection->links->social_id,
+                    'text' => $validated['message'],
+                ]);
+        }
+
+        if (!$response->successful() || !$response->json('ok')) {
+            return back()->withErrors([
+                'message' => $response->json('description') ?: 'ارسال پیام به تلگرام انجام نشد.',
+            ]);
+        }
+
+        return back()->with('telegramShareSuccess', 'محصول با موفقیت به تلگرام ارسال شد.');
     }
 
     /**

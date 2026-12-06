@@ -348,6 +348,7 @@ Route::prefix('users')->group(function()
         Route::resource('/commentAdmin',CommentAdminController::class);
         Route::resource('/discountAdmin', DiscountAdminController::class);
         Route::resource('/productAdmin',ProductAdminController::class);
+        Route::post('/productAdmin/{id}/telegram-share', [ProductAdminController::class, 'shareTelegram'])->name('productAdmin.telegram.share');
         Route::resource('/accountingSubscriptionAdmin', AccountingSubscriptionPlanAdminController::class);
         Route::resource('/tarahiAdmin', TarahiAdminController::class);
         Route::resource('/newsletterAdmin', NewsletterAdminController::class);
