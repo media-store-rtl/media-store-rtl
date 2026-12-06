@@ -44,7 +44,13 @@ class SocialAdminController extends Controller
         'price' => $cart->price,'discount'=> $cart->discount,'coupon' => $cart->coupon,'total' => $cart->total,
         'tax'=> $cart->tax,'col'=>$cart->col,'payment'=>$cart->payment,'balance'=>$cart->balance],'alert'=>$alert,'users' => $users,'socials'=> $socials,
             'notifications'=> $notifications,'companies' => $companies,'descriptions'=>$descriptions,'menus'=>$menus,
-            'path'=>$request->path(),'wallet'=>$wallet,'socialSettings'=>[\n                'telegram_configured'=>(bool) optional(SocialSetting::find(1))->telegram_bot_token,\n                'telegram_chat_configured'=>(bool) optional(SocialSetting::find(1))->telegram_chat_id,\n                'instagram_configured'=>(bool) optional(SocialSetting::find(1))->instagram_access_token,\n                'instagram_user_configured'=>(bool) optional(SocialSetting::find(1))->instagram_user_id,\n                'instagram_graph_version'=>optional(SocialSetting::find(1))->instagram_graph_version ?: 'v22.0',\n            ]]);
+            'path'=>$request->path(),'wallet'=>$wallet,'socialSettings'=>[
+                'telegram_configured'=>(bool) optional(SocialSetting::find(1))->telegram_bot_token,
+                'telegram_chat_configured'=>(bool) optional(SocialSetting::find(1))->telegram_chat_id,
+                'instagram_configured'=>(bool) optional(SocialSetting::find(1))->instagram_access_token,
+                'instagram_user_configured'=>(bool) optional(SocialSetting::find(1))->instagram_user_id,
+                'instagram_graph_version'=>optional(SocialSetting::find(1))->instagram_graph_version ?: 'v22.0',
+            ]]);
     }
 
 
