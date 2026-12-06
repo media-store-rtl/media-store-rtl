@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use App\Models\Product;
+use App\Models\SocialSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
@@ -68,8 +69,9 @@ class SocialPublishController extends Controller
 
     private function publishTelegram($content, string $caption): array
     {
-        $token = config('services.telegram.bot_token');
-        $chatId = config('services.telegram.chat_id');
+        $settings = SocialSetting::find(1);
+        $token = $settings?->telegram_bot_token ?: config('services.telegram.bot_token');
+        $chatId = $settings?->telegram_chat_id ?: config('services.telegram.chat_id');
         if (!$token || !$chatId) {
             return ['success' => false, 'message' => 'توکن ربات یا شناسه کانال تلگرام تنظیم نشده است.'];
         }
@@ -96,9 +98,10 @@ class SocialPublishController extends Controller
 
     private function publishInstagram($content, string $caption): array
     {
-        $userId = config('services.instagram.user_id');
-        $token = config('services.instagram.access_token');
-        $version = config('services.instagram.graph_version', 'v22.0');
+        $settings = SocialSetting::find(1);
+        $userId = $settings?->instagram_user_id ?: config('services.instagram.user_id');
+        $token = $settings?->instagram_access_token ?: config('services.instagram.access_token');
+        $version = $settings?->instagram_graph_version ?: config('services.instagram.graph_version', 'v22.0');
         if (!$userId || !$token) {
             return ['success' => false, 'message' => 'اتصال رسمی اینستاگرام هنوز پیکربندی نشده است.'];
         }
