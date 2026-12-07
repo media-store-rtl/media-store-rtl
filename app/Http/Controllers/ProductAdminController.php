@@ -229,11 +229,11 @@ class ProductAdminController extends Controller
             $http = Http::withToken($bridgeSecret)->timeout(45);
 
             if ($imagePath && Storage::disk('public')->exists($imagePath)) {
-                $filePath = Storage::disk('public')->path($imagePath);
                 $response = $http
-                    ->attach('photo', file_get_contents($filePath), basename($filePath))
+                    ->asForm()
                     ->post($bridgeUrl, [
                         'chat_id' => $connection->links->social_id,
+                        'photo_url' => asset(Storage::disk('public')->url($imagePath)),
                         'caption' => $validated['message'],
                     ]);
             } else {
