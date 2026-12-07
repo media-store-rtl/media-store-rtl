@@ -224,6 +224,12 @@ class ProductAdminController extends Controller
         }
 
         $imagePath = $product->image?->url;
+        $productUrl = route('product.show', $product->id);
+        $telegramMessage = e($validated['message'])
+            . "\n"
+            . e((string) $product->tag)
+            . "\n"
+            . '<a href="' . e($productUrl) . '">جهت خرید کلیک کنید</a>';
 
         try {
             $http = Http::withToken($bridgeSecret)->timeout(45);
@@ -234,17 +240,16 @@ class ProductAdminController extends Controller
                     ->post($bridgeUrl, [
                         'chat_id' => $connection->links->social_id,
                         'photo_url' => asset(Storage::disk('public')->url($imagePath)),
-                        'caption' => $validated['message'],
+                        'caption' => $telegramMessage,
                     ]);
             } else {
                 $response = $http
                     ->asForm()
                     ->post($bridgeUrl, [
                         'chat_id' => $connection->links->social_id,
-                        'text' => $validated['message'],
+                        'text' => $telegramMessage,
                     ]);
-            }
-        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+            }        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
             return back()->withErrors([
                 'message' => 'ارتباط با درگاه واسط تلگرام برقرار نشد. آدرس Worker و دسترسی سرور را بررسی کنید.',
             ]);
