@@ -186,7 +186,7 @@ class ProductAdminController extends Controller
             'message' => 'required|string|max:1024',
         ]);
 
-        $product = Product::with('image')->findOrFail($id);
+        $product = Product::with(['image', 'group'])->findOrFail($id);
 
         $connection = Social::with(['menu', 'links'])
             ->where('user_id', auth()->id())
@@ -224,7 +224,9 @@ class ProductAdminController extends Controller
         }
 
         $imagePath = $product->image?->url;
-        $productUrl = route('website-templates.show', [$product->slug]);
+        $productUrl = $product->group?->name === 'فرم'
+            ? route('form.show', [$product->slug])
+            : route('website-templates.show', [$product->slug]);
         $telegramMessage = e($validated['message'])
             . "\n"
             . e((string) $product->tag)
