@@ -249,7 +249,8 @@ class ProductAdminController extends Controller
                         'chat_id' => $connection->links->social_id,
                         'text' => $telegramMessage,
                     ]);
-            }        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+            }
+        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
             return back()->withErrors([
                 'message' => 'ارتباط با درگاه واسط تلگرام برقرار نشد. آدرس Worker و دسترسی سرور را بررسی کنید.',
             ]);
