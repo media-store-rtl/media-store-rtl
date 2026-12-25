@@ -33,6 +33,7 @@ class AuthenticatedSessionController extends Controller
             $route->where('name',$request->path())->first()->menus:null;
         $menu = Menu::where('parent_id',null)->where('status',4)->with('children','sections','routes')->get();
         $socials = $social->with(['link' => fn ($q) => $q->where(['user_id' => 1,'status' => 4]),'menu'])->where('status',4)->get();
+        $socials->each(fn ($item) => $item->link?->makeHidden('social_token'));
         $companies = $user->with('image')->with('profile')->first();
         $namads = $namad->with('menu')->orderBy('created_at','desc')->get();
         // dd($namads);
