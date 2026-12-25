@@ -224,7 +224,8 @@ class ProductAdminController extends Controller
         }
 
         $imagePath = $product->image?->url;
-        $productUrl = $product->group?->name === 'فرم'
+        $productGroup = $product->group()->first();
+        $productUrl = $productGroup?->name === 'فرم'
             ? route('form.show', [$product->slug])
             : route('website-templates.show', [$product->slug]);
         $telegramMessage = e($validated['message'])
