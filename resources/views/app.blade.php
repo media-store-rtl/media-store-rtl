@@ -4,6 +4,20 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+
+        <script>
+            function loadScript(a) {
+                var b = document.getElementsByTagName("head")[0], c = document.createElement("script");
+                c.type = "text/javascript";
+                c.src = "https://tracker.metricool.com/resources/be.js";
+                c.onreadystatechange = a;
+                c.onload = a;
+                b.appendChild(c);
+            }
+            loadScript(function () {
+                beTracker.t({ hash: "cdd96c4a34522314394aa7b4d38db3d3" });
+            });
+        </script>
         <meta name="google-site-verification" content="4YgwNE5vkPYKck1JCCpo8sgmR7_F6SKHCNTQvz8wjgI" />
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
