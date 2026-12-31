@@ -131,6 +131,7 @@ Route::get('/sitemap.xml', function (Product $product, Blog $blog, WebDesign $we
         ['loc' => url('/form')],
         ['loc' => url('/about')],
         ['loc' => url('/about-hesabdari')],
+        ['loc' => url('/accounting')],
         ['loc' => url('/faq')],
         ['loc' => url('/privacy')],
         ['loc' => url('/terms-conditions')],
@@ -283,6 +284,7 @@ Route::resource('/blog',BlogController::class);
 Route::resource('/form', FormController::class);
 Route::resource('/about', AboutController::class);
 Route::resource('/about-hesabdari', AboutHesabdariController::class);
+Route::get('/accounting', [AccountingSubscriptionPlanController::class, 'landing'])->name('accounting.landing');
 Route::get('/accounting-plan', [AccountingSubscriptionPlanController::class, 'index'])->name('accounting.plan');
 Route::get('/accounting-plan/{slug}', [AccountingSubscriptionPlanController::class, 'show'])->name('accounting.plan.show');
 // Route::get('/artisan/{id}', function($id){artisan::call($id);});
