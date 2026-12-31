@@ -63,9 +63,6 @@ const keywordsSeo = 'حسابداری تحت وب، نرم افزار حسابد
                             <a class="btn accounting-btn-primary" href="https://accounting.web2022.ir" target="_blank" rel="noopener noreferrer">
                                 مشاهده دمو
                             </a>
-                            <a class="btn accounting-btn-outline" href="/accounting-plan">
-                                مشاهده پلن‌های اشتراک
-                            </a>
                         </div>
                         <p class="accounting-note">برای آشنایی با محیط سامانه، نسخه نمایشی را مشاهده کنید.</p>
                     </div>
