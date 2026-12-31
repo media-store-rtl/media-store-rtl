@@ -110,19 +110,12 @@ class OrderController extends Controller
         $wallet = Wallet::all($users);
         $companies = $company->first();
 
-        if (collect($cart->products)->contains(fn ($item) => $item['model'] === AccountingSubscriptionPlan::class)) {
-            if ($request->dargah === 'wallet') {
-                return $this->purchaseAccountingSubscriptions($request, $cart, $wallet, $companies);
-            }
+        $isAccountingSubscription = collect($cart->products)->contains(
+            fn ($item) => $item['model'] === AccountingSubscriptionPlan::class
+        );
 
-            $request->session()->flash('alert', [
-                'title' => 'پرداخت اشتراک!',
-                'text' => 'برای خرید اشتراک، ابتدا کیف پول خود را از درگاه بانکی شارژ کنید و سپس پرداخت را از طریق کیف پول انجام دهید.',
-                'icon' => 'info',
-                'button' => 'ok',
-            ]);
-
-            return redirect()->back();
+        if ($isAccountingSubscription && $request->dargah === 'wallet') {
+            return $this->purchaseAccountingSubscriptions($request, $cart, $wallet, $companies);
         }
 
         // dd($request,$request->dargah,$request->get('wallet'));
@@ -841,7 +834,9 @@ class OrderController extends Controller
             } catch (\Shetabit\Multipay\Exceptions\PurchaseFailedException $exception) {
                 $request->session()->flash('alert', [
                     'title' => 'خطای پرداخت',
-                    'text' => 'پرداخت انجام نشد: ' . $exception->getMessage(),
+                    'text' => $isAccountingSubscription
+                        ? 'درگاه انتخاب‌شده در حال حاضر در دسترس نیست؛ لطفاً درگاه دیگری انتخاب کنید.'
+                        : 'پرداخت انجام نشد: ' . $exception->getMessage(),
                     'icon' => 'error',
                     'button' => 'ok',
                 ]);
@@ -870,7 +865,9 @@ class OrderController extends Controller
             } catch (\Shetabit\Multipay\Exceptions\PurchaseFailedException $exception) {
                 $request->session()->flash('alert', [
                     'title' => 'خطای پرداخت',
-                    'text' => 'پرداخت انجام نشد: ' . $exception->getMessage(),
+                    'text' => $isAccountingSubscription
+                        ? 'درگاه انتخاب‌شده در حال حاضر در دسترس نیست؛ لطفاً درگاه دیگری انتخاب کنید.'
+                        : 'پرداخت انجام نشد: ' . $exception->getMessage(),
                     'icon' => 'error',
                     'button' => 'ok',
                 ]);
@@ -899,7 +896,9 @@ class OrderController extends Controller
             } catch (\Shetabit\Multipay\Exceptions\PurchaseFailedException $exception) {
                 $request->session()->flash('alert', [
                     'title' => 'خطای پرداخت',
-                    'text' => 'پرداخت انجام نشد: ' . $exception->getMessage(),
+                    'text' => $isAccountingSubscription
+                        ? 'درگاه انتخاب‌شده در حال حاضر در دسترس نیست؛ لطفاً درگاه دیگری انتخاب کنید.'
+                        : 'پرداخت انجام نشد: ' . $exception->getMessage(),
                     'icon' => 'error',
                     'button' => 'ok',
                 ]);
